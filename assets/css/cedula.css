@@ -1,0 +1,72 @@
+.content h1{
+    margin-bottom: 30px;
+}
+
+input{
+    width: 300px;
+    height: 40px;
+    border: 1px solid #004F84;
+    background-color: #fcf9f3;
+    border-radius: 12px;
+    transition: background-color 0.2s ease;
+}
+
+input:focus{
+    background-color: white;
+}
+
+.btnConsultar{
+    color: white;
+    border: none;
+    cursor: pointer;
+    padding: 15px 70px;
+    background-color: #004F84;
+    border-radius: 15px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    margin-top: 30px;
+    font-size: 16px;
+}
+
+.btnConsultar:hover{
+    background-color: #014674;
+    color: #ffffffc4;
+}
+
+.btnOcultarDatos{
+    color: white;
+    border: none;
+    cursor: pointer;
+    padding: 15px 70px;
+    background-color: #004F84;
+    border-radius: 15px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    margin-top: 30px;
+    font-size: 16px;
+}
+
+.btnOcultarDatos:hover{
+    background-color: #014674;
+    color: #ffffffc4;
+}
+
+.informacionPersona{
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    background-color: #b3b3b3;
+    padding: 40px;
+    border-radius: 15px;
+    margin-top: 50px;
+}
+
+.informacionPersona h1{
+    margin-right: 20px;
+}
+
+.contenidoDatos{
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    flex-direction: column;
+}

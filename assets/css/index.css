@@ -1,0 +1,12 @@
+.btnAcceder{
+    color: white;
+    padding: 15px 70px;
+    background-color: #004F84;
+    border-radius: 15px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btnAcceder:hover{
+    background-color: #014674;
+    color: #ffffffc4;
+}

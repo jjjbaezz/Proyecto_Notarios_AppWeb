@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../assets/css/cedula.css">
+    <title>Cedula | Boceto</title>
+</head>
+<body>
+    <header class="menu">
+        <a href="/content/select.html" class="btnVolver"><img src="../assets/imgs/volver.png"> Volver</a>
+        <h1>NotariosSystem</h1>
+    </header>
+
+    <div class="container">
+        <div class="content">
+            <h1>Ingresa la cedula aquí debajo:</h1>
+            <input type="number" required>
+            <button class="btnConsultar">Consultar</button>
+
+            <div class="informacionPersona">
+                <h1>Datos:</h1>
+                <div class="contenidoDatos">
+                    <p><strong>Nombre:</strong> Justin Emil</p>
+                    <p><strong>Apellido:</strong> Báez Moquete</p>
+                    <p><strong>Número de Teléfono:</strong> +1 829-631-2829</p>
+                    <p><strong>Dirección:</strong> Alma Rosa 1, Santo Domingo Este, República Dominicana</p>
+                    <p><strong>Número de habitación:</strong> 2-A</p>
+                </div>
+                <button class="btnOcultarDatos">Ocultar datos</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelector('.btnConsultar').addEventListener('click', function () {
+            document.querySelector('.informacionPersona').style.display = 'flex';
+        });
+
+        document.querySelector('.btnOcultarDatos').addEventListener('click', function(){
+           document.querySelector('.informacionPersona').style.display = 'none';
+        });
+    </script>
+    
+</body>
+</html>
