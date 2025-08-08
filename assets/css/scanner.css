@@ -15,3 +15,17 @@
     height: 90px;
     border: 2px solid white;
 }
+
+@media (max-width: 768px) {
+    .marcoCamara {
+        border: 6px solid #004F84;
+        border-radius: 15px;
+        width: 300px;
+        height: 300px;
+        background-color: rgba(0, 0, 0, 0.291);
+        margin: 30px 0px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+}

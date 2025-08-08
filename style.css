@@ -73,3 +73,28 @@ body{
     align-items: center;
     width: 80%;
 }
+
+@media (max-width: 768px) {
+
+    .menu h1 {
+        font-size: 19px;
+        transition: color 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btnVolver {
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 17px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.3s ease, font-size 0.3s ease;
+    }
+
+    .btnVolver:hover{
+        color: #ffffffc4;
+        font-size: 19px;
+    }
+}
