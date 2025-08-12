@@ -8,6 +8,9 @@
     <title>Cedula | Boceto</title>
 </head>
 <body>
+</head>
+<body>
+
     <header class="menu">
         <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png"> Volver</a>
         <h1>NotariosSystem</h1>
@@ -16,32 +19,53 @@
     <div class="container">
         <div class="content">
             <h1>Ingresa la cedula aquí debajo:</h1>
-            <input type="number" required>
+            <input id="inputCedula" type="number" required placeholder="Cédula">
             <button class="btnConsultar">Consultar</button>
 
-            <div class="informacionPersona">
+            <div class="informacionPersona" style="display:none">
                 <h1>Datos:</h1>
                 <div class="contenidoDatos">
-                    <p><strong>Nombre:</strong> Justin Emil</p>
-                    <p><strong>Apellido:</strong> Báez Moquete</p>
-                    <p><strong>Número de Teléfono:</strong> +1 829-631-2829</p>
-                    <p><strong>Dirección:</strong> Alma Rosa 1, Santo Domingo Este, República Dominicana</p>
-                    <p><strong>Número de habitación:</strong> 2-A</p>
+                    <p><strong>Nombre:</strong> <span id="nombrePersona"></span></p>
+                    <p><strong>Apellido:</strong> <span id="apellidoPersona"></span></p>
+                    <p><strong>Número de Teléfono:</strong> <span id="telefonoPersona"></span></p>
+                    <p><strong>Dirección:</strong> <span id="direccionPersona"></span></p>
+                    <p><strong>Número de habitación:</strong> <span id="habitacionPersona"></span></p>
                 </div>
                 <button class="btnOcultarDatos">Ocultar datos</button>
             </div>
+            <div id="mensajeError" style="color:red; display:none; margin-top:10px;"></div>
         </div>
     </div>
 
+    <!-- SheetJS y app.js -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="../app.js"></script>
     <script>
-        document.querySelector('.btnConsultar').addEventListener('click', function () {
-            document.querySelector('.informacionPersona').style.display = 'flex';
-        });
+    const SHEET_ID = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
+    // Si tu hoja tiene un nombre diferente a 'Sheet1', cámbialo aquí:
+    const SHEET_NAME = '';
 
-        document.querySelector('.btnOcultarDatos').addEventListener('click', function(){
-           document.querySelector('.informacionPersona').style.display = 'none';
-        });
+    document.querySelector('.btnConsultar').addEventListener('click', async function () {
+        const cedula = document.getElementById('inputCedula').value.trim();
+        const infoDiv = document.querySelector('.informacionPersona');
+        const errorDiv = document.getElementById('mensajeError');
+        if (!cedula) {
+            errorDiv.textContent = 'Por favor ingresa una cédula.';
+            errorDiv.style.display = 'block';
+            infoDiv.style.display = 'none';
+            return;
+        }
+        errorDiv.style.display = 'none';
+        infoDiv.style.display = 'none';
+        // Consulta Google Sheets
+        const persona = await window.consultarCedulaEnGoogleSheet(cedula, SHEET_ID, SHEET_NAME);
+        console.log('Resultado de la consulta:', persona);
+        // Aquí puedes luego mostrar los datos si lo deseas
+    });
+
+    document.querySelector('.btnOcultarDatos').addEventListener('click', function(){
+        document.querySelector('.informacionPersona').style.display = 'none';
+    });
     </script>
-    
 </body>
 </html>
