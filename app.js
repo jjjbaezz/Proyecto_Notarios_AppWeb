@@ -19,15 +19,17 @@ async function consultarCedulaEnGoogleSheet(cedula, sheetId, sheetName = '') {
         // Elimina la envoltura de Google Visualization
         const json = JSON.parse(text.substring(47, text.length - 2));
         const cols = json.table.cols.map(col => col.label);
-        const data = json.table.rows.map(row => {
+        // Detectar el nombre real de la columna de cédula (ignorando espacios y mayúsculas)
+        const cedulaCol = cols.find(c => c.replace(/\s+/g, '').toLowerCase().includes('cedula'));
+        const data = json.table.rows.map((row, idx) => {
             const obj = {};
             row.c.forEach((cell, i) => {
                 obj[cols[i]] = cell ? cell.v : '';
             });
             return obj;
         });
-        // Suponiendo que la columna de cédula se llama 'Cedula'
-        const persona = data.find(row => String(row.Cedula) === String(cedula));
+        // Buscar usando el nombre detectado de la columna
+        const persona = data.find(row => String(row[cedulaCol]) === String(cedula));
         return persona || null;
     } catch (error) {
         console.error('Error consultando Google Sheet:', error);

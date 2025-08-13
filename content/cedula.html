@@ -25,11 +25,11 @@
             <div class="informacionPersona" style="display:none">
                 <h1>Datos:</h1>
                 <div class="contenidoDatos">
-                    <p><strong>Nombre:</strong> <span id="nombrePersona"></span></p>
-                    <p><strong>Apellido:</strong> <span id="apellidoPersona"></span></p>
-                    <p><strong>Número de Teléfono:</strong> <span id="telefonoPersona"></span></p>
-                    <p><strong>Dirección:</strong> <span id="direccionPersona"></span></p>
-                    <p><strong>Número de habitación:</strong> <span id="habitacionPersona"></span></p>
+                    <p><strong>Nombre Huésped/Guest's name:</strong> <span id="nombreHuesped"></span></p>
+                    <p><strong>Noches/Nights:</strong> <span id="noches"></span></p>
+                    <p><strong>Check-in:</strong> <span id="checkin"></span></p>
+                    <p><strong>Check-out:</strong> <span id="checkout"></span></p>
+                    <p><strong>Ocupación/Occupancy:</strong> <span id="ocupacion"></span></p>
                 </div>
                 <button class="btnOcultarDatos">Ocultar datos</button>
             </div>
@@ -42,8 +42,8 @@
     <script src="../app.js"></script>
     <script>
     const SHEET_ID = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
-    // Si tu hoja tiene un nombre diferente a 'Sheet1', cámbialo aquí:
-    const SHEET_NAME = '';
+    // Nombre exacto de la hoja:
+    const SHEET_NAME = 'HUESPEDES - GUEST';
 
     document.querySelector('.btnConsultar').addEventListener('click', async function () {
         const cedula = document.getElementById('inputCedula').value.trim();
@@ -60,7 +60,33 @@
         // Consulta Google Sheets
         const persona = await window.consultarCedulaEnGoogleSheet(cedula, SHEET_ID, SHEET_NAME);
         console.log('Resultado de la consulta:', persona);
-        // Aquí puedes luego mostrar los datos si lo deseas
+        if (persona) {
+            // Mostrar todos los nombres de columnas y valores para depuración
+            console.log('Campos y valores de la persona encontrada:');
+            Object.entries(persona).forEach(([key, value]) => {
+                console.log(`Columna: '${key}' => Valor: '${value}'`);
+            });
+
+            // Función para buscar el valor ignorando espacios en el nombre de la columna
+            function getValueByColumn(obj, colName) {
+                for (const key in obj) {
+                    if (key.replace(/\s+/g, '').toLowerCase() === colName.replace(/\s+/g, '').toLowerCase()) {
+                        return obj[key];
+                    }
+                }
+                return '';
+            }
+
+            document.getElementById('nombreHuesped').textContent = getValueByColumn(persona, "Nombre Huésped/Guest's name");
+            document.getElementById('noches').textContent = getValueByColumn(persona, "Noches/Nights");
+            document.getElementById('checkin').textContent = getValueByColumn(persona, "Check-in");
+            document.getElementById('checkout').textContent = getValueByColumn(persona, "Check- out");
+            document.getElementById('ocupacion').textContent = getValueByColumn(persona, "Ocupación/Occupancy");
+            infoDiv.style.display = 'flex';
+        } else {
+            errorDiv.textContent = 'No se encontró una persona con esa cédula.';
+            errorDiv.style.display = 'block';
+        }
     });
 
     document.querySelector('.btnOcultarDatos').addEventListener('click', function(){
