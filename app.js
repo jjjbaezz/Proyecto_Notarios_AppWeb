@@ -1,5 +1,3 @@
-// Script para consultar Google Sheets usando la cédula ingresada
-// No requiere librerías externas
 
 /**
  * Consulta un Google Sheet publicado y busca la fila que coincida con la cédula.

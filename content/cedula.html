@@ -40,58 +40,6 @@
     <!-- SheetJS y app.js -->
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <script src="../app.js"></script>
-    <script>
-    const SHEET_ID = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
-    // Nombre exacto de la hoja:
-    const SHEET_NAME = 'HUESPEDES - GUEST';
-
-    document.querySelector('.btnConsultar').addEventListener('click', async function () {
-        const cedula = document.getElementById('inputCedula').value.trim();
-        const infoDiv = document.querySelector('.informacionPersona');
-        const errorDiv = document.getElementById('mensajeError');
-        if (!cedula) {
-            errorDiv.textContent = 'Por favor ingresa una cédula.';
-            errorDiv.style.display = 'block';
-            infoDiv.style.display = 'none';
-            return;
-        }
-        errorDiv.style.display = 'none';
-        infoDiv.style.display = 'none';
-        // Consulta Google Sheets
-        const persona = await window.consultarCedulaEnGoogleSheet(cedula, SHEET_ID, SHEET_NAME);
-        console.log('Resultado de la consulta:', persona);
-        if (persona) {
-            // Mostrar todos los nombres de columnas y valores para depuración
-            console.log('Campos y valores de la persona encontrada:');
-            Object.entries(persona).forEach(([key, value]) => {
-                console.log(`Columna: '${key}' => Valor: '${value}'`);
-            });
-
-            // Función para buscar el valor ignorando espacios en el nombre de la columna
-            function getValueByColumn(obj, colName) {
-                for (const key in obj) {
-                    if (key.replace(/\s+/g, '').toLowerCase() === colName.replace(/\s+/g, '').toLowerCase()) {
-                        return obj[key];
-                    }
-                }
-                return '';
-            }
-
-            document.getElementById('nombreHuesped').textContent = getValueByColumn(persona, "Nombre Huésped/Guest's name");
-            document.getElementById('noches').textContent = getValueByColumn(persona, "Noches/Nights");
-            document.getElementById('checkin').textContent = getValueByColumn(persona, "Check-in");
-            document.getElementById('checkout').textContent = getValueByColumn(persona, "Check- out");
-            document.getElementById('ocupacion').textContent = getValueByColumn(persona, "Ocupación/Occupancy");
-            infoDiv.style.display = 'flex';
-        } else {
-            errorDiv.textContent = 'No se encontró una persona con esa cédula.';
-            errorDiv.style.display = 'block';
-        }
-    });
-
-    document.querySelector('.btnOcultarDatos').addEventListener('click', function(){
-        document.querySelector('.informacionPersona').style.display = 'none';
-    });
-    </script>
+    <script src="../assets/scripts/consultaCedula.js"></script>
 </body>
 </html>
