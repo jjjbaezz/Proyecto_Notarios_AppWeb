@@ -5,43 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="../assets/css/cedula.css">
-    <title>Cedula | Boceto</title>
+    <title>Cédula</title>
 </head>
 <body>
     <header class="menu">
-        <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png"> Volver</a>
-        <h1>NotariosSystem</h1>
+        <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png"></a>
     </header>
 
-    <div class="container">
-        <div class="content">
-            <h1>Ingresa la cedula aquí debajo:</h1>
-            <input type="number" required>
-            <button class="btnConsultar">Consultar</button>
-
-            <div class="informacionPersona">
-                <h1>Datos:</h1>
-                <div class="contenidoDatos">
-                    <p><strong>Nombre:</strong> Justin Emil</p>
-                    <p><strong>Apellido:</strong> Báez Moquete</p>
-                    <p><strong>Número de Teléfono:</strong> +1 829-631-2829</p>
-                    <p><strong>Dirección:</strong> Alma Rosa 1, Santo Domingo Este, República Dominicana</p>
-                    <p><strong>Número de habitación:</strong> 2-A</p>
+    <main class="main-content">
+        <div class="container">
+            <div class="content">
+                <div class="login-container">
+                    <h2 class="login-title">Ingrese la Cédula aqui debajo:</h2>
+                    <form>
+                        <div class="form-group">
+                            <div class="input-icon">
+                                <input type="number" id="usuario" class="inputCedula form-input" placeholder="Ingresa la cédula" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="login-button btnConsultar">
+                            Consultar
+                        </button>
+                    </form>
                 </div>
-                <button class="btnOcultarDatos">Ocultar datos</button>
             </div>
         </div>
-    </div>
+    </main>
+    
+    <footer class="footer">
+        <img src="../assets/imgs/logo.png" class="logoFooter" alt="Logo Footer">
+    </footer>
 
-    <script>
-        document.querySelector('.btnConsultar').addEventListener('click', function () {
-            document.querySelector('.informacionPersona').style.display = 'flex';
-        });
-
-        document.querySelector('.btnOcultarDatos').addEventListener('click', function(){
-           document.querySelector('.informacionPersona').style.display = 'none';
-        });
-    </script>
+    <!-- SheetJS y app.js -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="../app.js"></script>
+    <script src="../assets/js/consultaCedula.js"></script>
     
 </body>
 </html>
