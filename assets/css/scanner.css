@@ -1,3 +1,11 @@
+.content h1{
+    color: #004F84;
+    font-size: 45px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
 .marcoCamara{
     border: 6px solid #004F84;
     border-radius: 15px;

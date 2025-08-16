@@ -5,15 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/css/index.css">
-    <title>Inicio | Boceto</title>
+    <title>Inicio</title>
 </head>
 <body>
     <header class="menu">
-        <h1>NotariosSystem</h1>
+        <!-- <h1>NotariosSystem</h1> -->
     </header>
-
-    <div class="container">
-        <a class="btnAcceder" href="content/select.html">Acceder</a>
-    </div>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="content">
+                <div class="login-container">
+                    <img src="assets/imgs/logoLogin.png" class="logoLogin" alt="logo">
+                    <h2 class="login-title">LOGIN:</h2>
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label" for="usuario">USUARIO:</label>
+                            <div class="input-icon">
+                                <input type="email" id="usuario" class="form-input" placeholder="Ingresa tu usuario" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="contrasena">CONTRASEÑA:</label>
+                            <div class="input-icon password-input">
+                                <input type="password" id="contrasena" class="form-input" placeholder="Ingresa tu contraseña" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="login-button">
+                            INICIO
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <img src="assets/imgs/logo.png" class="logoFooter" alt="Logo Footer">
+    </footer>
 </body>
 </html>

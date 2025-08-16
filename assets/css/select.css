@@ -1,12 +1,17 @@
-.content{
-    height: 400px;
+.content h1{
+    color: #004F84;
+    font-size: 45px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
 }
 
 .opcionesContainer{
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 40px;
+    flex-direction: column;
+    gap: 80px;
     margin-top: 30px;
 }
 
@@ -17,6 +22,8 @@
     border-radius: 15px;
     transition: background-color 0.3s ease, color 0.3s ease;
     cursor: pointer;
+    font-size: 32px;
+    font-weight: bold;
 }
 
 .opcionesContainer a:hover{
@@ -25,6 +32,29 @@
 }
 
 @media (max-width: 768px) {
+    .opcionesContainer a {
+        color: white;
+        padding: 15px 20px;
+        background-color: #004F84;
+        border-radius: 15px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 480px) {
+    .opcionesContainer a{
+        color: white;
+        padding: 15px 70px;
+        background-color: #004F84;
+        border-radius: 15px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        cursor: pointer;
+        font-size: 26px;
+        font-weight: bold;
+        text-align: center;
+    }
+
     .opcionesContainer {
         display: flex;
         justify-content: center;
@@ -34,12 +64,11 @@
         flex-direction: column;
     }
 
-    .opcionesContainer a {
-        color: white;
-        padding: 15px 20px;
-        background-color: #004F84;
-        border-radius: 15px;
-        transition: background-color 0.3s ease, color 0.3s ease;
-        cursor: pointer;
+    .content h1{
+        color: #004F84;
+        font-size: 40px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        text-align: center;
     }
 }
