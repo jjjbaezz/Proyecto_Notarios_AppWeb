@@ -1,7 +1,7 @@
 ;(() => {
     // Credenciales ofuscadas usando Base64 y separación
-    const _0x1a2b = "Q29sZWdpb05vdGFyaW8=" 
-    const _0x3c4d = "Q29sZWdpb05vdGFyaW9zMTIz"
+    const _0x1a2b = "Q29sZWdpb05vdGFyaW9z";  
+    const _0x3c4d = "Q29sZWdpb05vdGFyaW9zMTIz";
   
     // Función para decodificar
     function _decode(str) {
