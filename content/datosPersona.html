@@ -39,9 +39,10 @@
                     </div>
 
                     <div class="selects-container">
-                        <form action="https://script.google.com/macros/s/AKfycbzFReZ0iXhsdLyusQm06m0HdyqEfho7d-cOPFOFY_nFa0V3E2572MdkFZbnJ28jyFvtdQ/exec" method="POST">
+                        <form id="formDatos" action="" method="POST">
+                            <input type="hidden" id="cedulaInput" name="cedula">
                             <div class="select-group">
-                                <select class="custom-select" name="transporte" required>
+                                <select class="custom-select" id="select1" name="transporte" required>
                                     <option value="" disabled selected>Selecciona transporte</option>
                                     <option value="Personal">Personal</option>
                                     <option value="Bus 1">Bus 1</option>
@@ -53,7 +54,7 @@
                                 </select>
                             </div>
                             <div class="select-group">
-                                <select class="custom-select" name="capacitacion" required>
+                                <select class="custom-select" id="select2" name="capacitacion" required>
                                     <option value="" disabled selected>Selecciona capacitación</option>
                                     <option value="Sí">Sí</option>
                                     <option value="No">No</option>
@@ -61,7 +62,7 @@
                                 </select>
                             </div>
                             <div class="select-group">
-                                <select class="custom-select" name="conferencia" required>
+                                <select class="custom-select" id="select3" name="conferencia" required>
                                     <option value="" disabled selected>Selecciona conferencia</option>
                                     <option value="Asistió">Asistió</option>
                                     <option value="No asistió">No asistió</option>
@@ -69,7 +70,7 @@
                                 </select>
                             </div>
                             <div class="button-container">
-                                <button type="submit" class="btn-enviar">
+                                <button type="button" id="btnEnviar" class="btn-enviar">
                                     Enviar datos del participante
                                 </button>
                             </div>
