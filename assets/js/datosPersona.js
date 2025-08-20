@@ -1,6 +1,4 @@
 
-
-// Función para buscar el valor ignorando espacios en el nombre de la columna
 function getValueByColumn(obj, colName) {
     for (const key in obj) {
         if (key.replace(/\s+/g, '').toLowerCase() === colName.replace(/\s+/g, '').toLowerCase()) {
@@ -10,7 +8,6 @@ function getValueByColumn(obj, colName) {
     return '';
 }
 
-// Formatear fechas tipo Date(2025,8,12) a dd/mm/yy
 function formatGoogleDate(str) {
     const match = str && str.match(/Date\((\d+),(\d+),(\d+)\)/);
     if (match) {
@@ -33,4 +30,7 @@ window.addEventListener('DOMContentLoaded', function() {
     document.getElementById('Noches/Nights').textContent = getValueByColumn(persona, "Noches/Nights") || getValueByColumn(persona, "Noches/Nights") || '';
     document.getElementById('Categoría de habitación/RoomType').textContent = getValueByColumn(persona, "Categoría de habitación/RoomType") || getValueByColumn(persona, "Categoría de habitación/RoomType") || '';
 
+    var cedula = getValueByColumn(persona, 'Cedula');
+    var cedulaInput = document.getElementById('cedulaInput');
+    if (cedulaInput) cedulaInput.value = cedula;
 });

@@ -1,0 +1,101 @@
+const express = require('express');
+const { google } = require('googleapis');
+const cors = require('cors');
+const bodyParser = require('body-parser');
+const path = require('path');
+
+const app = express();
+app.use(cors());
+app.use(bodyParser.json());
+
+const auth = new google.auth.GoogleAuth({
+  keyFile: path.join(__dirname, 'evento-notarios-credentials.json'), 
+  scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+});
+
+app.post('/agregar', async (req, res) => {
+  try {
+    const sheets = google.sheets({ version: 'v4', auth });
+  const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4'; 
+    const { cedula, transporte, capacitacion, conferencia } = req.body;
+
+   
+    const headerRes = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: 'HUESPEDES - GUEST!A3:Z3',
+    });
+    const headers = headerRes.data.values[0];
+    
+ 
+    function normalize(str) {
+      return String(str).replace(/\s+/g, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    const colCedula = headers.findIndex(h => normalize(h) === 'cedula');
+    const colTransporte = headers.findIndex(h => normalize(h) === 'transporte');
+    const colCapacitacion = headers.findIndex(h => normalize(h) === 'capacitacion');
+    const colConferencia = headers.findIndex(h => normalize(h) === 'conferenciamags.');
+
+    // Leer todas las filas de datos
+    const dataRes = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: 'HUESPEDES - GUEST!A4:Z',
+    });
+    const rows = dataRes.data.values || [];
+    let rowIndex = -1;
+
+    // Buscar la fila por cédula
+    let encontrada = false;
+    for (let i = 0; i < rows.length; i++) {
+      const sheetValue = rows[i][colCedula];
+      const inputValue = cedula;
+      if (
+        sheetValue &&
+        String(sheetValue).trim().toLowerCase() === String(inputValue).trim().toLowerCase()
+      ) {
+        rowIndex = i + 4; 
+        encontrada = true;
+        console.log(`[OK] Cédula encontrada: '${inputValue}' en fila ${rowIndex}`);
+        break;
+      }
+    }
+
+    if (!encontrada) {
+      console.log(`[ERROR] Cédula '${cedula}' no encontrada en la hoja.`);
+      return res.status(404).json({ result: 'ERROR', error: 'Cédula no encontrada' });
+    }
+
+    // Actualizar las columnas específicas en la fila encontrada
+    const updateRange = `HUESPEDES - GUEST!${columnLetter(colTransporte)}${rowIndex}:${columnLetter(colConferencia)}${rowIndex}`;
+    await sheets.spreadsheets.values.update({
+      spreadsheetId,
+      range: updateRange,
+      valueInputOption: 'RAW',
+      requestBody: {
+        values: [[transporte, capacitacion, conferencia]],
+      },
+    });
+    console.log(`[OK] Datos insertados correctamente en fila ${rowIndex}:`, {transporte, capacitacion, conferencia});
+
+    res.json({ result: 'OK' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ result: 'ERROR', error: error.message });
+  }
+});
+
+// Función para convertir índice de columna a letra 
+function columnLetter(index) {
+  let letter = '';
+  let temp = index + 1;
+  while (temp > 0) {
+    let mod = (temp - 1) % 26;
+    letter = String.fromCharCode(65 + mod) + letter;
+    temp = Math.floor((temp - mod) / 26);
+  }
+  return letter;
+}
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Servidor escuchando en el puerto ${PORT}`);
+});
