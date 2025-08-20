@@ -18,11 +18,12 @@
                 <div class="login-container">
                     <img src="assets/imgs/logoLogin.png" class="logoLogin" alt="logo">
                     <h2 class="login-title">LOGIN:</h2>
-                    <form>
+                    <div id="error-message" style="color: red; text-align: center; margin-bottom: 15px; display: none;"></div>
+                    <form onsubmit="handleLogin(event)">
                         <div class="form-group">
                             <label class="form-label" for="usuario">USUARIO:</label>
                             <div class="input-icon">
-                                <input type="email" id="usuario" class="form-input" placeholder="Ingresa tu usuario" required>
+                                <input type="text" id="usuario" class="form-input" placeholder="Ingresa tu usuario" required>
                             </div>
                         </div>
                         <div class="form-group">
@@ -43,5 +44,7 @@
     <footer class="footer">
         <img src="assets/imgs/logo.png" class="logoFooter" alt="Logo Footer">
     </footer>
+
+    <script src="assets/js/login.js"></script>
 </body>
 </html>
