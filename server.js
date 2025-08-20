@@ -1,4 +1,5 @@
 const express = require('express');
+const { downloadFile, getFileMetadata } = require('./drive');
 const { google } = require('googleapis');
 const cors = require('cors');
 const bodyParser = require('body-parser');
@@ -96,6 +97,23 @@ function columnLetter(index) {
 }
 
 const PORT = process.env.PORT || 3000;
+// Endpoint para servir archivos privados de Google Drive
+app.get('/drive-file/:fileId', async (req, res) => {
+  try {
+    const fileId = req.params.fileId;
+    console.log(`[DRIVE] Solicitud de archivo con fileId: ${fileId}`);
+    const metadata = await getFileMetadata(fileId);
+    console.log(`[DRIVE] Metadata obtenida:`, metadata);
+    const fileBuffer = await downloadFile(fileId);
+    console.log(`[DRIVE] Archivo descargado correctamente (${metadata.mimeType}, ${metadata.name})`);
+    res.setHeader('Content-Type', metadata.mimeType);
+    res.setHeader('Content-Disposition', `inline; filename="${metadata.name}"`);
+    res.send(fileBuffer);
+  } catch (error) {
+    console.error('[DRIVE][ERROR] No se pudo descargar el archivo:', error);
+    res.status(500).send('No se pudo descargar el archivo');
+  }
+});
 app.listen(PORT, () => {
   console.log(`Servidor escuchando en el puerto ${PORT}`);
 });
