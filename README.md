@@ -16,4 +16,4 @@ Compartir la hoja de Google Sheets con el correo de la cuenta de servicio (que e
 
 Ejecutar el servidor con:
 
---> node backend.js
+--> node server.js
