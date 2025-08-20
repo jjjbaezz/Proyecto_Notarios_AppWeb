@@ -40,7 +40,8 @@
 
                     <!-- Reemplazando selects por botones que abren modal -->
                     <div class="selects-container">
-                        <form action="https://script.google.com/macros/s/AKfycbzFReZ0iXhsdLyusQm06m0HdyqEfho7d-cOPFOFY_nFa0V3E2572MdkFZbnJ28jyFvtdQ/exec" method="POST">
+                        <form id="formDatos" action="" method="POST">
+                            <input type="hidden" id="cedulaInput" name="cedula">
                             <div class="select-group">
                                 <button type="button" class="modal-trigger" data-modal="transporte-modal">
                                     <span class="selected-text" id="transporte-selected">Selecciona transporte</span>
@@ -66,7 +67,7 @@
                             </div>
                             
                             <div class="button-container">
-                                <button type="submit" class="btn-enviar">
+                                <button type="button" id="btnEnviar" class="btn-enviar">
                                     Enviar datos del participante
                                 </button>
                             </div>
