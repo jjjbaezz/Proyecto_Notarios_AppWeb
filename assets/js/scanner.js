@@ -235,20 +235,20 @@ class QRScanner {
         } catch (_) {}
       }
   
-      // 4) Clave:valor (cedula/id/documento)
+      // 4) Clave:valor (cedula/id/documento) — acepta 1..20 dígitos
       const kv = txt.match(/(?:cedula|c[ée]dula|id|documento)[":=\s]*["']?(\d{3}-?\d{7}-?\d{1}|\d{1,20})["']?/i);
       if (kv) return kv[1].replace(/-/g, "");
   
-      // 5) Campos delimitados | ; , o saltos
+      // 5) Campos delimitados | ; , o saltos — acepta 1..20 dígitos
       const parts = txt.split(/[|;,\n\r]/);
       for (const p of parts) {
         const s = p.trim();
         if (/^\d{11}$/.test(s)) return s;
         if (/^\d{3}-\d{7}-\d{1}$/.test(s)) return s.replace(/-/g, "");
-        if (/^\d{1,20}$/.test(s)) return s;        // << NUEVO: acepta “3”, “25”, etc.
+        if (/^\d{1,20}$/.test(s)) return s;
       }
   
-      // 6) Último recurso: primera secuencia numérica de cualquier longitud
+      // 6) Último recurso: primera secuencia numérica (cualquier longitud 1+)
       const any = txt.match(/\d+/);
       if (any) return any[0];
   
