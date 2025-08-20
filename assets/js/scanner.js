@@ -216,48 +216,49 @@ class QRScanner {
 
   extractCedulaFromQR(qrData) {
     try {
-      // 1) 11 dígitos directos
-      const direct = qrData.match(/\b\d{11}\b/)
-      if (direct) return direct[0]
-
+      const txt = (qrData || "").toString().trim();
+  
+      // 1) 11 dígitos directos (cédula RD)
+      const direct = txt.match(/\b\d{11}\b/);
+      if (direct) return direct[0];
+  
       // 2) Con guiones XXX-XXXXXXX-X
-      const guiones = qrData.match(/\b\d{3}-\d{7}-\d{1}\b/)
-      if (guiones) return guiones[0].replace(/-/g, "")
-
+      const guiones = txt.match(/\b\d{3}-\d{7}-\d{1}\b/);
+      if (guiones) return guiones[0].replace(/-/g, "");
+  
       // 3) JSON u otros formatos estructurados
-      if (qrData.includes("{")) {
+      if (txt.includes("{")) {
         try {
-          const obj = JSON.parse(qrData)
-          const c = (obj.cedula || obj.id || obj.documento || "").toString()
-          if (c) return c.replace(/-/g, "")
-        } catch (_) {
-          // si no es JSON válido, sigue
-        }
+          const obj = JSON.parse(txt);
+          const c = (obj.cedula || obj.id || obj.documento || "").toString();
+          if (c) return c.replace(/-/g, "");
+        } catch (_) {}
       }
-
-      // 4) Clave:valor en texto (cedula/id/documento)
-      const kv = qrData.match(/(?:cedula|c[ée]dula|id|documento)[":=\s]*["']?(\d{3}-?\d{7}-?\d{1})["']?/i)
-      if (kv) return kv[1].replace(/-/g, "")
-
-      // 5) Campos delimitados por | ; , o saltos
-      const parts = qrData.split(/[|;,\n\r]/)
+  
+      // 4) Clave:valor (cedula/id/documento)
+      const kv = txt.match(/(?:cedula|c[ée]dula|id|documento)[":=\s]*["']?(\d{3}-?\d{7}-?\d{1}|\d{1,20})["']?/i);
+      if (kv) return kv[1].replace(/-/g, "");
+  
+      // 5) Campos delimitados | ; , o saltos
+      const parts = txt.split(/[|;,\n\r]/);
       for (const p of parts) {
-        const s = p.trim()
-        if (/^\d{11}$/.test(s)) return s
-        if (/^\d{3}-\d{7}-\d{1}$/.test(s)) return s.replace(/-/g, "")
+        const s = p.trim();
+        if (/^\d{11}$/.test(s)) return s;
+        if (/^\d{3}-\d{7}-\d{1}$/.test(s)) return s.replace(/-/g, "");
+        if (/^\d{1,20}$/.test(s)) return s;        // << NUEVO: acepta “3”, “25”, etc.
       }
-
-      // 6) Último recurso: primera secuencia de 11 dígitos
-      const any = qrData.match(/\d{11}/)
-      if (any) return any[0]
-
-      return null
+  
+      // 6) Último recurso: primera secuencia numérica de cualquier longitud
+      const any = txt.match(/\d+/);
+      if (any) return any[0];
+  
+      return null;
     } catch (e) {
-      console.error("extractCedulaFromQR error:", e)
-      return null
+      console.error("extractCedulaFromQR error:", e);
+      return null;
     }
   }
-}
+}  
 
 document.addEventListener("DOMContentLoaded", () => {
   // Seguridad: verificar que la función global para consultar esté disponible
