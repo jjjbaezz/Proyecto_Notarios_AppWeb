@@ -1,7 +1,6 @@
 const { google } = require('googleapis');
 const path = require('path');
 
-// Autenticación con Google Drive usando la cuenta de servicio
 const auth = new google.auth.GoogleAuth({
   keyFile: path.join(__dirname, 'evento-notarios-credentials.json'),
   scopes: ['https://www.googleapis.com/auth/drive.readonly'],
