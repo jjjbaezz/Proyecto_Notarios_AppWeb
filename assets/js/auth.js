@@ -4,7 +4,7 @@
     const KEY = atob(KEY_B64);
 
     // Config
-    const LOGIN_URL = "../index.html"; // ajusta si tu index vive en otra ruta
+    const LOGIN_URL = "../index.html";
     const SESSION_TTL_MS = 1000 * 60 * 60; // 1 hora
     const IDLE_TIMEOUT_MS = 1000 * 60 * 30; // 30 min sin actividad => logout
 
