@@ -206,58 +206,90 @@ class QRScanner {
   }
 
   looksLikeBase64(str) {
-    // heurística simple: base64 suele ser largo, sin espacios y con = opcional al final
-    if (!str || /\s/.test(str)) return false
-    // evitar falsas positivas de URLs cortas, etc.
-    if (str.length < 16) return false
-    // caracteres válidos base64
-    return /^[A-Za-z0-9+/=]+$/.test(str)
+    if (!str || /\s/.test(str)) return false;
+    if (str.length < 24) return false;
+    return /^[A-Za-z0-9+/=]+$/.test(str);
   }
 
   extractCedulaFromQR(qrData) {
     try {
       const txt = (qrData || "").toString().trim();
   
-      // 1) 11 dígitos directos (cédula RD)
-      const direct = txt.match(/\b\d{11}\b/);
-      if (direct) return direct[0];
+      // 1) 11 dígitos directos
+      const m11 = txt.match(/\b\d{11}\b/);
+      if (m11) return m11[0];
   
       // 2) Con guiones XXX-XXXXXXX-X
-      const guiones = txt.match(/\b\d{3}-\d{7}-\d{1}\b/);
-      if (guiones) return guiones[0].replace(/-/g, "");
+      const mGuion = txt.match(/\b\d{3}-\d{7}-\d{1}\b/);
+      if (mGuion) return mGuion[0].replace(/-/g, "");
   
-      // 3) JSON u otros formatos estructurados
+      // 3) Si es URL: leer parámetros ?cedula= / ?id= / ?documento=
+      if (/^https?:\/\//i.test(txt)) {
+        try {
+          const u = new URL(txt);
+          const p = u.searchParams;
+  
+          // prioridades por nombre
+          const keys = ["cedula", "cédula", "cedula_rd", "id", "documento", "dni", "ci"];
+          for (const k of keys) {
+            const v = (p.get(k) || "").trim();
+            if (v) {
+              const clean = v.replace(/-/g, "");
+              // si hay 11 dígitos, perfecto; si no, acepta 1..20 dígitos
+              if (/^\d{11}$/.test(clean)) return clean;
+              if (/^\d{1,20}$/.test(clean)) return clean;
+            }
+          }
+  
+          // si no hay claves conocidas, prueba último parámetro numérico
+          const allParams = [];
+          p.forEach((v, k) => allParams.push([k, v]));
+          for (let i = allParams.length - 1; i >= 0; i--) {
+            const v = (allParams[i][1] || "").replace(/-/g, "").trim();
+            if (/^\d{11}$/.test(v)) return v;
+            if (/^\d{1,20}$/.test(v)) return v;
+          }
+        } catch (_) { /* continúa */ }
+      }
+  
+      // 4) JSON
       if (txt.includes("{")) {
         try {
           const obj = JSON.parse(txt);
-          const c = (obj.cedula || obj.id || obj.documento || "").toString();
-          if (c) return c.replace(/-/g, "");
-        } catch (_) {}
+          const candidates = [obj.cedula, obj["cédula"], obj.cedula_rd, obj.id, obj.documento, obj.dni, obj.ci]
+            .map(x => (x ?? "").toString().replace(/-/g, "").trim())
+            .filter(Boolean);
+          for (const c of candidates) {
+            if (/^\d{11}$/.test(c)) return c;
+          }
+          if (candidates.length) return candidates[candidates.length - 1]; // el último
+        } catch (_) { /* continúa */ }
       }
   
-      // 4) Clave:valor (cedula/id/documento) — acepta 1..20 dígitos
-      const kv = txt.match(/(?:cedula|c[ée]dula|id|documento)[":=\s]*["']?(\d{3}-?\d{7}-?\d{1}|\d{1,20})["']?/i);
+      // 5) Clave:valor en texto suelto
+      const kv = txt.match(/(?:cedula|c[ée]dula|cedula_rd|id|documento|dni|ci)[":=\s]*["']?(\d{3}-?\d{7}-?\d{1}|\d{1,20})["']?/i);
       if (kv) return kv[1].replace(/-/g, "");
   
-      // 5) Campos delimitados | ; , o saltos — acepta 1..20 dígitos
-      const parts = txt.split(/[|;,\n\r]/);
-      for (const p of parts) {
-        const s = p.trim();
-        if (/^\d{11}$/.test(s)) return s;
-        if (/^\d{3}-\d{7}-\d{1}$/.test(s)) return s.replace(/-/g, "");
-        if (/^\d{1,20}$/.test(s)) return s;
+      // 6) Delimitados por | ; , o saltos
+      const parts = txt.split(/[|;,\n\r]/).map(s => s.trim());
+      // prioriza 11 dígitos
+      for (const s of parts) if (/^\d{11}$/.test(s)) return s;
+      for (const s of parts) if (/^\d{3}-\d{7}-\d{1}$/.test(s)) return s.replace(/-/g, "");
+      // si no, toma el ÚLTIMO que sea todo dígitos
+      for (let i = parts.length - 1; i >= 0; i--) {
+        if (/^\d{1,20}$/.test(parts[i])) return parts[i];
       }
   
-      // 6) Último recurso: primera secuencia numérica (cualquier longitud 1+)
-      const any = txt.match(/\d+/);
-      if (any) return any[0];
+      // 7) Último recurso: toma la ÚLTIMA secuencia numérica del string
+      const allNums = txt.match(/\d+/g);
+      if (allNums && allNums.length) return allNums[allNums.length - 1];
   
       return null;
     } catch (e) {
       console.error("extractCedulaFromQR error:", e);
       return null;
     }
-  }
+  }  
 }  
 
 document.addEventListener("DOMContentLoaded", () => {

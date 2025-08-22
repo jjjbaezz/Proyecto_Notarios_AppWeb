@@ -1,50 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="assets/css/index.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="assets/css/index.css" />
     <title>Inicio</title>
 </head>
+
 <body>
-    <header class="menu">
-        <!-- <h1>NotariosSystem</h1> -->
-    </header>
-    
+    <header class="menu"></header>
+
     <main class="main-content">
         <div class="container">
             <div class="content">
                 <div class="login-container">
-                    <img src="assets/imgs/logoLogin.png" class="logoLogin" alt="logo">
+                    <img src="assets/imgs/logoLogin.png" class="logoLogin" alt="logo" />
                     <h2 class="login-title">LOGIN:</h2>
-                    <div id="error-message" style="color: red; text-align: center; margin-bottom: 15px; display: none;"></div>
-                    <form onsubmit="handleLogin(event)">
+
+                    <div id="error-message" style="
+                color: red;
+                text-align: center;
+                margin-bottom: 15px;
+                display: none;
+              "></div>
+
+                    <!-- SIN onsubmit -->
+                    <form id="login-form" autocomplete="off">
                         <div class="form-group">
                             <label class="form-label" for="usuario">USUARIO:</label>
                             <div class="input-icon">
-                                <input type="text" id="usuario" class="form-input" placeholder="Ingresa tu usuario" required>
+                                <input type="text" id="usuario" class="form-input" placeholder="Ingresa tu usuario"
+                                    required />
                             </div>
                         </div>
+
                         <div class="form-group">
                             <label class="form-label" for="contrasena">CONTRASEÑA:</label>
                             <div class="input-icon password-input">
-                                <input type="password" id="contrasena" class="form-input" placeholder="Ingresa tu contraseña" required>
+                                <input type="password" id="contrasena" class="form-input"
+                                    placeholder="Ingresa tu contraseña" required />
                             </div>
                         </div>
-                        <button type="submit" class="login-button">
-                            INICIO
-                        </button>
+
+                        <button type="submit" class="login-button">INICIO</button>
                     </form>
+
+                    <noscript style="color: #c00; display: block; margin-top: 10px">
+                        Necesitas habilitar JavaScript para iniciar sesión.
+                    </noscript>
                 </div>
             </div>
         </div>
     </main>
-    
+
     <footer class="footer">
-        <img src="assets/imgs/logo.png" class="logoFooter" alt="Logo Footer">
+        <img src="assets/imgs/logo.png" class="logoFooter" alt="Logo Footer" />
     </footer>
 
-    <script src="assets/js/login.js"></script>
+    <script src="assets/js/auth.js" defer></script>
+    <script src="assets/js/login.js" defer></script>
 </body>
+
 </html>
