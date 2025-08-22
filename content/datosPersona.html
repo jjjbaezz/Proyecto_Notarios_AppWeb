@@ -1,38 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="../assets/css/datosPersona.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../assets/css/datosPersona.css" />
     <title>Datos del Participante</title>
+    <script src="../assets/js/auth.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!Auth.requireAuth()) return;
+
+            const btn = document.getElementById("btnLogout");
+            if (btn) {
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault(); // evita navegación normal
+                    Auth.logout(); // limpia la sesión y redirige
+                });
+            }
+        });
+    </script>
 </head>
 
 <body>
     <header class="menu">
-        <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png"></a>
+        <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png" /></a>
+        <button id="btnLogout" class="btnVolver">
+            <img src="../assets/imgs/cerrar-sesion.png" alt="Logout" />
+        </button>
     </header>
 
     <main class="main-content">
         <div class="container">
             <div class="content">
-                <h1>DATOS DEL <br> PARTICIPANTE:</h1>
+                <h1>
+                    DATOS DEL <br />
+                    PARTICIPANTE:
+                </h1>
                 <div class="tarjeta-participante">
                     <div class="campo">
                         <p class="etiqueta">Nombre:</p>
                         <p class="valor" id="Nombre"></p>
                     </div>
-                    
+
                     <div class="campo">
                         <p class="etiqueta">Ocupación/Occupancy:</p>
                         <p class="valor" id="Ocupación/Occupancy"></p>
                     </div>
-                    
+
                     <div class="campo">
                         <p class="etiqueta">Noches/Nights:</p>
                         <p class="valor" id="Noches/Nights"></p>
                     </div>
-                    
+
                     <div class="campo">
                         <p class="etiqueta">Categoría de habitación/RoomType:</p>
                         <p class="valor" id="Categoría de habitación/RoomType"></p>
@@ -41,31 +62,32 @@
                     <!-- Reemplazando selects por botones que abren modal -->
                     <div class="selects-container">
                         <form id="formDatos" action="" method="POST">
-                            <input type="hidden" id="cedulaInput" name="cedula">
+                            <input type="hidden" id="cedulaInput" name="cedula" />
                             <div class="select-group">
                                 <button type="button" class="modal-trigger" data-modal="transporte-modal">
                                     <span class="selected-text" id="transporte-selected">Selecciona transporte</span>
                                     <span class="arrow">▼</span>
                                 </button>
-                                <input type="hidden" name="transporte" id="transporte-input" required>
+                                <input type="hidden" name="transporte" id="transporte-input" required />
                             </div>
-                            
+
                             <div class="select-group">
                                 <button type="button" class="modal-trigger" data-modal="capacitacion-modal">
-                                    <span class="selected-text" id="capacitacion-selected">Selecciona capacitación</span>
+                                    <span class="selected-text" id="capacitacion-selected">Selecciona
+                                        capacitación</span>
                                     <span class="arrow">▼</span>
                                 </button>
-                                <input type="hidden" name="capacitacion" id="capacitacion-input" required>
+                                <input type="hidden" name="capacitacion" id="capacitacion-input" required />
                             </div>
-                            
+
                             <div class="select-group">
                                 <button type="button" class="modal-trigger" data-modal="conferencia-modal">
                                     <span class="selected-text" id="conferencia-selected">Selecciona conferencia</span>
                                     <span class="arrow">▼</span>
                                 </button>
-                                <input type="hidden" name="conferencia" id="conferencia-input" required>
+                                <input type="hidden" name="conferencia" id="conferencia-input" required />
                             </div>
-                            
+
                             <div class="button-container">
                                 <button type="button" id="btnEnviar" class="btn-enviar">
                                     Enviar datos del participante
@@ -88,13 +110,27 @@
             </div>
             <div class="modal-body">
                 <div class="option-grid">
-                    <button class="option-btn" data-value="Personal" data-target="transporte">Personal</button>
-                    <button class="option-btn" data-value="Bus 1" data-target="transporte">Bus 1</button>
-                    <button class="option-btn" data-value="Bus 2" data-target="transporte">Bus 2</button>
-                    <button class="option-btn" data-value="Bus 3" data-target="transporte">Bus 3</button>
-                    <button class="option-btn" data-value="Bus 4" data-target="transporte">Bus 4</button>
-                    <button class="option-btn" data-value="Bus 5" data-target="transporte">Bus 5</button>
-                    <button class="option-btn" data-value="Bus 6" data-target="transporte">Bus 6</button>
+                    <button class="option-btn" data-value="Personal" data-target="transporte">
+                        Personal
+                    </button>
+                    <button class="option-btn" data-value="Bus 1" data-target="transporte">
+                        Bus 1
+                    </button>
+                    <button class="option-btn" data-value="Bus 2" data-target="transporte">
+                        Bus 2
+                    </button>
+                    <button class="option-btn" data-value="Bus 3" data-target="transporte">
+                        Bus 3
+                    </button>
+                    <button class="option-btn" data-value="Bus 4" data-target="transporte">
+                        Bus 4
+                    </button>
+                    <button class="option-btn" data-value="Bus 5" data-target="transporte">
+                        Bus 5
+                    </button>
+                    <button class="option-btn" data-value="Bus 6" data-target="transporte">
+                        Bus 6
+                    </button>
                 </div>
             </div>
         </div>
@@ -109,9 +145,15 @@
             </div>
             <div class="modal-body">
                 <div class="option-grid">
-                    <button class="option-btn" data-value="Sí" data-target="capacitacion">Sí</button>
-                    <button class="option-btn" data-value="No" data-target="capacitacion">No</button>
-                    <button class="option-btn" data-value="En proceso" data-target="capacitacion">En proceso</button>
+                    <button class="option-btn" data-value="Sí" data-target="capacitacion">
+                        Sí
+                    </button>
+                    <button class="option-btn" data-value="No" data-target="capacitacion">
+                        No
+                    </button>
+                    <button class="option-btn" data-value="En proceso" data-target="capacitacion">
+                        En proceso
+                    </button>
                 </div>
             </div>
         </div>
@@ -126,20 +168,27 @@
             </div>
             <div class="modal-body">
                 <div class="option-grid">
-                    <button class="option-btn" data-value="Asistió" data-target="conferencia">Asistió</button>
-                    <button class="option-btn" data-value="No asistió" data-target="conferencia">No asistió</button>
-                    <button class="option-btn" data-value="Virtual" data-target="conferencia">Virtual</button>
+                    <button class="option-btn" data-value="Asistió" data-target="conferencia">
+                        Asistió
+                    </button>
+                    <button class="option-btn" data-value="No asistió" data-target="conferencia">
+                        No asistió
+                    </button>
+                    <button class="option-btn" data-value="Virtual" data-target="conferencia">
+                        Virtual
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
     <footer class="footer">
-        <img src="../assets/imgs/logo.png" class="logoFooter" alt="Logo Footer">
+        <img src="../assets/imgs/logo.png" class="logoFooter" alt="Logo Footer" />
     </footer>
 
     <script src="../assets/js/datosPersona.js"></script>
     <script src="../assets/js/enviarDatos.js"></script>
     <script src="../assets/js/modalDatos.js"></script>
 </body>
+
 </html>

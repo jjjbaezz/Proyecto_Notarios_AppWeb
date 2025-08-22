@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,11 +9,28 @@
   <!-- jsQR desde CDN (minificado) -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <title>Scanner</title>
+  <script src="../assets/js/auth.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!Auth.requireAuth()) return;
+
+      const btn = document.getElementById("btnLogout");
+      if (btn) {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault(); // evita navegación normal
+          Auth.logout(); // limpia la sesión y redirige
+        });
+      }
+    });
+  </script>
 </head>
 
 <body>
   <header class="menu">
-    <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png" alt="Volver"></a>
+    <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png" alt="Volver" /></a>
+    <button id="btnLogout" class="btnVolver">
+      <img src="../assets/imgs/cerrar-sesion.png" alt="Logout" />
+    </button>
   </header>
 
   <main class="main-content">
@@ -22,18 +40,20 @@
 
         <div class="marcoCamara">
           <video id="video" autoplay muted playsinline></video>
-          <canvas id="canvas" style="display:none;"></canvas>
+          <canvas id="canvas" style="display: none"></canvas>
           <div class="enfoqueCamara"></div>
         </div>
 
         <div class="controles">
           <button id="startBtn" class="btn-scanner">Iniciar Cámara</button>
-          <button id="stopBtn" class="btn-scanner" style="display:none;">Detener Cámara</button>
+          <button id="stopBtn" class="btn-scanner" style="display: none">
+            Detener Cámara
+          </button>
         </div>
 
-        <div id="resultado" class="resultado" style="display:none;"></div>
-        <div id="loading" class="loading" style="display:none;"></div>
-        <div id="error" class="error" style="display:none;"></div>
+        <div id="resultado" class="resultado" style="display: none"></div>
+        <div id="loading" class="loading" style="display: none"></div>
+        <div id="error" class="error" style="display: none"></div>
       </div>
     </div>
   </main>
@@ -47,4 +67,5 @@
   <script src="../assets/js/scanner.js"></script>
   <script src="../assets/js/consultaCedula.js"></script>
 </body>
+
 </html>

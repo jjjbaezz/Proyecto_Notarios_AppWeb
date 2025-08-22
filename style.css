@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
-*{
+* {
     margin: 0;
     padding: 0;
     text-decoration: none;
     box-sizing: border-box;
 }
 
-body{
+body {
     background-image: url('assets/imgs/Retocada.png');
     background-repeat: no-repeat;
     background-size: cover;
@@ -18,7 +18,7 @@ body{
     flex-direction: column;
 }
 
-.menu{
+.menu {
     background-color: #004F84;
     color: white;
     padding: 10px 50px;
@@ -28,17 +28,17 @@ body{
     height: 60px;
 }
 
-.menu h1{
+.menu h1 {
     font-size: 32px;
     transition: color 0.3s ease;
     cursor: pointer;
 }
 
-.menu h1:hover{
+.menu h1:hover {
     color: #ffffffc4;
 }
 
-.btnVolver{
+.btnVolver {
     color: white;
     display: flex;
     justify-content: center;
@@ -47,21 +47,23 @@ body{
     font-weight: 500;
     cursor: pointer;
     transition: color 0.3s ease, font-size 0.3s ease;
+    background-color: transparent;
+    border: none;
 }
 
-.btnVolver:hover{
+.btnVolver:hover {
     color: #ffffffc4;
     font-size: 22px;
 }
 
-.btnVolver img{
+.btnVolver img {
     width: 30px;
     cursor: pointer;
     margin-right: 5px;
     transition: width 0.3s;
 }
 
-.btnVolver img:hover{
+.btnVolver img:hover {
     width: 35px;
 }
 
@@ -71,7 +73,7 @@ body{
     align-items: center;
 }
 
-.container{
+.container {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -79,7 +81,7 @@ body{
     padding: 50px 30px;
 }
 
-.content{
+.content {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -96,7 +98,7 @@ body{
     backdrop-filter: blur(5px);
 }
 
-.logoFooter{
+.logoFooter {
     width: 75%;
 }
 
@@ -118,12 +120,12 @@ body{
         transition: color 0.3s ease, font-size 0.3s ease;
     }
 
-    .btnVolver:hover{
+    .btnVolver:hover {
         color: #ffffffc4;
         font-size: 19px;
     }
 
-    .logoFooter{
+    .logoFooter {
         width: 90%;
     }
 }
@@ -141,7 +143,7 @@ body{
         width: 90%;
     }
 
-    .container{
+    .container {
         display: flex;
         justify-content: center;
         align-items: center;
