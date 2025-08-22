@@ -13,12 +13,31 @@ document.querySelector('.btnConsultar').addEventListener('click', async function
     if (persona) {
         // Guarda los datos en localStorage para usarlos en datosPersona.html
         localStorage.setItem('datosPersona', JSON.stringify(persona));
+            // Mostrar PDF de Drive si existe
+            const driveLink = persona['ADJUNTO CEDULAS O PASAPORTE'];
+            console.log('Link de Drive:', driveLink);
+            const fileId = getFileIdFromDriveLink(driveLink);
+            console.log('FileId extraído:', fileId);
+            if (fileId) {
+                const url = `http://localhost:3000/drive-file/${fileId}`;
+                console.log('URL del PDF:', url);
+                // Si estás en la misma página, muestra el PDF
+                const iframe = document.getElementById('cedula-pdf');
+                if (iframe) iframe.src = url;
+                // Si navegas a otra página, guarda el fileId en localStorage
+                localStorage.setItem('cedulaFileId', fileId);
+            }
         // Redirige a la pantalla de datos
         window.location.href = '../content/datosPersona.html';
     } else {
             mostrarMensaje('No se encontró una persona con esa cédula.', false);
     }
 });
+    // Extrae el fileId de un link de Google Drive
+    function getFileIdFromDriveLink(link) {
+        const match = link ? link.match(/\/d\/([a-zA-Z0-9_-]+)/) : null;
+        return match ? match[1] : null;
+    }
 
     function mostrarMensaje(texto, exito) {
         let mensajeDiv = document.getElementById('mensajeEnvio');
