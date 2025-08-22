@@ -88,6 +88,14 @@
                                 <input type="hidden" name="conferencia" id="conferencia-input" required />
                             </div>
 
+                            <div class="select-group">
+                                <button type="button" class="modal-trigger" data-modal="panel-modal">
+                                    <span class="selected-text" id="panel-selected">Selecciona panel</span>
+                                    <span class="arrow">▼</span>
+                                </button>
+                                <input type="hidden" name="panel" id="panel-input" required />
+                            </div>
+
                             <div class="button-container">
                                 <button type="button" id="btnEnviar" class="btn-enviar">
                                     Enviar datos del participante
@@ -145,14 +153,50 @@
             </div>
             <div class="modal-body">
                 <div class="option-grid">
-                    <button class="option-btn" data-value="Sí" data-target="capacitacion">
-                        Sí
+                    <button class="option-btn" data-value="Cap 1" data-target="capacitacion">
+                        Cap 1
                     </button>
-                    <button class="option-btn" data-value="No" data-target="capacitacion">
-                        No
+                    <button class="option-btn" data-value="Cap 2" data-target="capacitacion">
+                        Cap 2
                     </button>
-                    <button class="option-btn" data-value="En proceso" data-target="capacitacion">
-                        En proceso
+                    <button class="option-btn" data-value="Cap 3" data-target="capacitacion">
+                        Cap 3
+                    </button>
+                    <button class="option-btn" data-value="Cap 4" data-target="capacitacion">
+                        Cap 4
+                    </button>
+                    <button class="option-btn" data-value="Cap 5" data-target="capacitacion">
+                        Cap 5
+                    </button>
+                    <button class="option-btn" data-value="Cap 6" data-target="capacitacion">
+                        Cap 6
+                    </button>
+                    <button class="option-btn" data-value="Cap 7" data-target="capacitacion">
+                        Cap 7
+                    </button>
+                    <button class="option-btn" data-value="Cap 8" data-target="capacitacion">
+                        Cap 8
+                    </button>
+                    <button class="option-btn" data-value="Cap 9" data-target="capacitacion">
+                        Cap 9
+                    </button>
+                    <button class="option-btn" data-value="Cap 10" data-target="capacitacion">
+                        Cap 10
+                    </button>
+                    <button class="option-btn" data-value="Cap 11" data-target="capacitacion">
+                        Cap 11
+                    </button>
+                    <button class="option-btn" data-value="Cap 12" data-target="capacitacion">
+                        Cap 12
+                    </button>
+                    <button class="option-btn" data-value="Cap 13" data-target="capacitacion">
+                        Cap 13
+                    </button>
+                    <button class="option-btn" data-value="Cap 14" data-target="capacitacion">
+                        Cap 14
+                    </button>
+                    <button class="option-btn" data-value="Cap 15" data-target="capacitacion">
+                        Cap 15
                     </button>
                 </div>
             </div>
@@ -168,14 +212,31 @@
             </div>
             <div class="modal-body">
                 <div class="option-grid">
-                    <button class="option-btn" data-value="Asistió" data-target="conferencia">
-                        Asistió
+                    <button class="option-btn" data-value="Sí" data-target="conferencia">
+                        Sí
                     </button>
-                    <button class="option-btn" data-value="No asistió" data-target="conferencia">
-                        No asistió
+                    <button class="option-btn" data-value="No" data-target="conferencia">
+                        No
                     </button>
-                    <button class="option-btn" data-value="Virtual" data-target="conferencia">
-                        Virtual
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Panel -->
+    <div id="panel-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Selecciona Panel</h3>
+                <span class="close" data-modal="panel-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="option-grid">
+                    <button class="option-btn" data-value="Sí" data-target="panel">
+                        Sí
+                    </button>
+                    <button class="option-btn" data-value="No" data-target="panel">
+                        No
                     </button>
                 </div>
             </div>
