@@ -5,32 +5,31 @@ document.getElementById('btnEnviar').addEventListener('click', async function() 
     const panel = document.getElementById('panel-input').value;
     const cedula = document.getElementById('cedulaInput').value;
 
+     const datosEnviar = { cedula };
+    if (transporte && transporte.trim() !== '') datosEnviar.transporte = transporte;
+    if (capacitacion && capacitacion.trim() !== '') datosEnviar.capacitacion = capacitacion;
+    if (conferencia && conferencia.trim() !== '') datosEnviar.conferencia = conferencia;
+    if (panel && panel.trim() !== '') datosEnviar.panel = panel;
+  
     if (!cedula) {
         mostrarMensaje('No se encontró la cédula. Consulta primero la persona.', false);
         return;
     }
-   
-    const endpoint = 'http://localhost:3000/agregar';
+   const endpoint = 'http://localhost:3000/agregar';
 
     const res = await fetch(endpoint, {
         method: 'POST',
-        body: JSON.stringify({
-            transporte,
-            capacitacion,
-            conferencia,
-            panel,
-            cedula
-        }),
+        body: JSON.stringify(datosEnviar),
         headers: {
             'Content-Type': 'application/json'
         }
     });
 
     const data = await res.json();
-        if (data.result === 'OK') {
-            mostrarMensaje('Datos enviados correctamente', true);
-        } else {
-            mostrarMensaje('Error al enviar datos: ' + (data.error || ''), false);
+    if (data.result === 'OK') {
+        mostrarMensaje('Datos enviados correctamente', true);
+    } else {
+        mostrarMensaje('Error al enviar datos: ' + (data.error || ''), false);
     }
 });
 
@@ -71,3 +70,4 @@ function mostrarMensaje(texto, exito) {
         setTimeout(() => { mensajeDiv.style.display = 'none'; }, 400);
     }, 3000);
 }
+
