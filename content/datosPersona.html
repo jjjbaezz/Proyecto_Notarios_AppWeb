@@ -41,7 +41,7 @@
                 <div class="tarjeta-participante">
                     <div class="campo">
                         <p class="etiqueta">Nombre:</p>
-                        <p class="valor" id="Nombre"></p>
+                        <p class="valor" id="nombre-participante"></p>
                     </div>
 
                     <div class="campo">
@@ -59,7 +59,6 @@
                         <p class="valor" id="Categoría de habitación/RoomType"></p>
                     </div>
 
-                    <!-- Reemplazando selects por botones que abren modal -->
                     <div class="selects-container">
                         <form id="formDatos" action="" method="POST">
                             <input type="hidden" id="cedulaInput" name="cedula" />
@@ -82,7 +81,7 @@
 
                             <div class="select-group">
                                 <button type="button" class="modal-trigger" data-modal="conferencia-modal">
-                                    <span class="selected-text" id="conferencia-selected">Selecciona conferencia</span>
+                                    <span class="selected-text" id="conferencia-selected">Conferencia Mags.</span>
                                     <span class="arrow">▼</span>
                                 </button>
                                 <input type="hidden" name="conferencia" id="conferencia-input" required />
@@ -90,7 +89,7 @@
 
                             <div class="select-group">
                                 <button type="button" class="modal-trigger" data-modal="panel-modal">
-                                    <span class="selected-text" id="panel-selected">Selecciona panel</span>
+                                    <span class="selected-text" id="panel-selected">Panel</span>
                                     <span class="arrow">▼</span>
                                 </button>
                                 <input type="hidden" name="panel" id="panel-input" required />
@@ -100,6 +99,10 @@
                                 <button type="button" id="btnEnviar" class="btn-enviar">
                                     Enviar datos del participante
                                 </button>
+                                <div class="cedula-pdf-frame"  style="margin-top:32px;">
+                                    <h2 class="cedula-pdf-titulo">Documento de Identidad</h2>
+                                    <iframe id="cedula-pdf" frameborder="0"></iframe>
+                                </div>
                             </div>
                         </form>
                     </div>
@@ -207,7 +210,7 @@
     <div id="conferencia-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Selecciona Conferencia</h3>
+                <h3>Conferencia Mags</h3>
                 <span class="close" data-modal="conferencia-modal">&times;</span>
             </div>
             <div class="modal-body">
@@ -227,7 +230,7 @@
     <div id="panel-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Selecciona Panel</h3>
+                <h3>Panel</h3>
                 <span class="close" data-modal="panel-modal">&times;</span>
             </div>
             <div class="modal-body">

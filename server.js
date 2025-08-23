@@ -1,4 +1,5 @@
 const express = require('express');
+const { downloadFile, getFileMetadata } = require('./drive');
 const { google } = require('googleapis');
 const cors = require('cors');
 const bodyParser = require('body-parser');
@@ -17,7 +18,7 @@ app.post('/agregar', async (req, res) => {
   try {
     const sheets = google.sheets({ version: 'v4', auth });
   const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4'; 
-    const { cedula, transporte, capacitacion, conferencia } = req.body;
+    const { cedula, transporte, capacitacion, conferencia, panel } = req.body;
 
    
     const headerRes = await sheets.spreadsheets.values.get({
@@ -34,6 +35,7 @@ app.post('/agregar', async (req, res) => {
     const colTransporte = headers.findIndex(h => normalize(h) === 'transporte');
     const colCapacitacion = headers.findIndex(h => normalize(h) === 'capacitacion');
     const colConferencia = headers.findIndex(h => normalize(h) === 'conferenciamags.');
+    const colPanel = headers.findIndex(h => normalize(h) === 'panel');
 
     // Leer todas las filas de datos
     const dataRes = await sheets.spreadsheets.values.get({
@@ -65,16 +67,16 @@ app.post('/agregar', async (req, res) => {
     }
 
     // Actualizar las columnas específicas en la fila encontrada
-    const updateRange = `HUESPEDES - GUEST!${columnLetter(colTransporte)}${rowIndex}:${columnLetter(colConferencia)}${rowIndex}`;
+    const updateRange = `HUESPEDES - GUEST!${columnLetter(colTransporte)}${rowIndex}:${columnLetter(colPanel)}${rowIndex}`;
     await sheets.spreadsheets.values.update({
       spreadsheetId,
       range: updateRange,
       valueInputOption: 'RAW',
       requestBody: {
-        values: [[transporte, capacitacion, conferencia]],
+        values: [[transporte, capacitacion, conferencia, panel]],
       },
     });
-    console.log(`[OK] Datos insertados correctamente en fila ${rowIndex}:`, {transporte, capacitacion, conferencia});
+    console.log(`[OK] Datos insertados correctamente en fila ${rowIndex}:`, {transporte, capacitacion, conferencia, panel});
 
     res.json({ result: 'OK' });
   } catch (error) {
@@ -96,6 +98,87 @@ function columnLetter(index) {
 }
 
 const PORT = process.env.PORT || 3000;
+// Endpoint para servir archivos privados de Google Drive
+app.get('/drive-file/:fileId', async (req, res) => {
+  try {
+    const fileId = req.params.fileId;
+    console.log(`[DRIVE] Solicitud de archivo con fileId: ${fileId}`);
+    const metadata = await getFileMetadata(fileId);
+    console.log(`[DRIVE] Metadata obtenida:`, metadata);
+    const fileBuffer = await downloadFile(fileId);
+    console.log(`[DRIVE] Archivo descargado correctamente (${metadata.mimeType}, ${metadata.name})`);
+    res.setHeader('Content-Type', metadata.mimeType);
+    res.setHeader('Content-Disposition', `inline; filename="${metadata.name}"`);
+    res.send(fileBuffer);
+  } catch (error) {
+    console.error('[DRIVE][ERROR] No se pudo descargar el archivo:', error);
+    res.status(500).send('No se pudo descargar el archivo');
+  }
+});
+
+
+// --- CONSULTA DE CEDULA DESDE GOOGLE SHEET ---
+app.post('/consultar-cedula', async (req, res) => {
+  try {
+    const sheets = google.sheets({ version: 'v4', auth });
+    const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4'; // Usa tu ID real
+    const { cedula } = req.body;
+    console.log(`[CONSULTA CEDULA] Consulta recibida para cédula: ${cedula}`);
+    if (!cedula) {
+      console.log('[CONSULTA CEDULA][ERROR] Cédula requerida');
+      return res.status(400).json({ error: 'Cédula requerida' });
+    }
+
+    const headerRes = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: 'HUESPEDES - GUEST!A3:Z3',
+    });
+    const headers = headerRes.data.values[0];
+
+    function normalize(str) {
+      return String(str).replace(/\s+/g, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    const colCedula = headers.findIndex(h => normalize(h) === 'cedula');
+
+    const dataRes = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: 'HUESPEDES - GUEST!A4:Z',
+    });
+    const rows = dataRes.data.values || [];
+
+    let participante = null;
+    for (let i = 0; i < rows.length; i++) {
+      const sheetValue = rows[i][colCedula];
+      if (
+        sheetValue &&
+        String(sheetValue).trim().toLowerCase() === String(cedula).trim().toLowerCase()
+      ) {
+        participante = rows[i];
+        console.log(`[CONSULTA CEDULA][OK] Cédula encontrada en fila ${i + 4}:`, sheetValue);
+        break;
+      }
+    }
+
+    if (!participante) {
+      console.log(`[CONSULTA CEDULA][ERROR] Cédula '${cedula}' no encontrada en la hoja.`);
+      return res.status(404).json({ error: 'Cédula no encontrada' });
+    }
+
+    const datos = {};
+    headers.forEach((h, i) => {
+      datos[h] = participante[i] || '';
+    });
+
+    console.log(`[CONSULTA CEDULA][OK] Datos enviados al frontend:`, datos);
+
+    res.json({ result: 'OK', datos });
+  } catch (error) {
+    console.error('[CONSULTA CEDULA][ERROR]', error);
+    res.status(500).json({ error: 'Error consultando Google Sheet' });
+  }
+});
+
+
 app.listen(PORT, () => {
   console.log(`Servidor escuchando en el puerto ${PORT}`);
 });

@@ -1,10 +1,19 @@
 
 function getValueByColumn(obj, colName) {
+    function normalize(str) {
+        return String(str)
+            .replace(/\s+/g, '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+    }
+    const target = normalize(colName);
     for (const key in obj) {
-        if (key.replace(/\s+/g, '').toLowerCase() === colName.replace(/\s+/g, '').toLowerCase()) {
+        if (normalize(key) === target) {
             return obj[key];
         }
     }
+    console.warn(`[WARN] No se encontró la columna '${colName}' en el objeto`, obj);
     return '';
 }
 
@@ -25,7 +34,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const persona = JSON.parse(datos);
 
     // Mapeo de campos del Google Sheet a los IDs de datosPersona.html
-    document.getElementById('Nombre').textContent = getValueByColumn(persona, "Nombre Huésped/Guest's name") || getValueByColumn(persona, "Nombre") || '';
+    document.getElementById('nombre-participante').textContent = getValueByColumn(persona, "Nombre Huésped/Guest's name") || getValueByColumn(persona, "Nombre") || '';
     document.getElementById('Ocupación/Occupancy').textContent = getValueByColumn(persona, "Ocupación/Occupancy") || getValueByColumn(persona, "Ocupación/Occupancy") || '';
     document.getElementById('Noches/Nights').textContent = getValueByColumn(persona, "Noches/Nights") || getValueByColumn(persona, "Noches/Nights") || '';
     document.getElementById('Categoría de habitación/RoomType').textContent = getValueByColumn(persona, "Categoría de habitación/RoomType") || getValueByColumn(persona, "Categoría de habitación/RoomType") || '';
@@ -33,4 +42,23 @@ window.addEventListener('DOMContentLoaded', function() {
     var cedula = getValueByColumn(persona, 'Cedula');
     var cedulaInput = document.getElementById('cedulaInput');
     if (cedulaInput) cedulaInput.value = cedula;
+    // Depuración: mostrar el objeto persona completo
+    console.log('Objeto persona:', persona);
+    const driveLink = getValueByColumn(persona, 'ADJUNTO CEDULAS O PASAPORTE');
+    console.log('Link de Drive encontrado:', driveLink);
+    // Extraer el fileId del link
+    function getFileIdFromDriveLink(link) {
+        const match = link ? link.match(/\/d\/([a-zA-Z0-9_-]+)/) : null;
+        return match ? match[1] : null;
+    }
+    const fileId = getFileIdFromDriveLink(driveLink);
+    console.log('FileId extraído:', fileId);
+    if (fileId) {
+        const url = `http://localhost:3000/drive-file/${fileId}`;
+        console.log('URL del PDF:', url);
+        const iframe = document.getElementById('cedula-pdf');
+        if (iframe) iframe.src = url;
+        // Guardar el fileId en localStorage para otros usos
+        localStorage.setItem('cedulaFileId', fileId);
+    }
 });
