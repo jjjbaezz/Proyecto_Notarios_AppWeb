@@ -2,6 +2,7 @@ document.getElementById('btnEnviar').addEventListener('click', async function() 
     const transporte = document.getElementById('transporte-input').value;
     const capacitacion = document.getElementById('capacitacion-input').value;
     const conferencia = document.getElementById('conferencia-input').value;
+    const panel = document.getElementById('panel-input').value;
     const cedula = document.getElementById('cedulaInput').value;
 
     if (!cedula) {
@@ -17,6 +18,7 @@ document.getElementById('btnEnviar').addEventListener('click', async function() 
             transporte,
             capacitacion,
             conferencia,
+            panel,
             cedula
         }),
         headers: {

@@ -18,7 +18,7 @@ app.post('/agregar', async (req, res) => {
   try {
     const sheets = google.sheets({ version: 'v4', auth });
   const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4'; 
-    const { cedula, transporte, capacitacion, conferencia } = req.body;
+    const { cedula, transporte, capacitacion, conferencia, panel } = req.body;
 
    
     const headerRes = await sheets.spreadsheets.values.get({
@@ -35,6 +35,7 @@ app.post('/agregar', async (req, res) => {
     const colTransporte = headers.findIndex(h => normalize(h) === 'transporte');
     const colCapacitacion = headers.findIndex(h => normalize(h) === 'capacitacion');
     const colConferencia = headers.findIndex(h => normalize(h) === 'conferenciamags.');
+    const colPanel = headers.findIndex(h => normalize(h) === 'panel');
 
     // Leer todas las filas de datos
     const dataRes = await sheets.spreadsheets.values.get({
@@ -66,16 +67,16 @@ app.post('/agregar', async (req, res) => {
     }
 
     // Actualizar las columnas específicas en la fila encontrada
-    const updateRange = `HUESPEDES - GUEST!${columnLetter(colTransporte)}${rowIndex}:${columnLetter(colConferencia)}${rowIndex}`;
+    const updateRange = `HUESPEDES - GUEST!${columnLetter(colTransporte)}${rowIndex}:${columnLetter(colPanel)}${rowIndex}`;
     await sheets.spreadsheets.values.update({
       spreadsheetId,
       range: updateRange,
       valueInputOption: 'RAW',
       requestBody: {
-        values: [[transporte, capacitacion, conferencia]],
+        values: [[transporte, capacitacion, conferencia, panel]],
       },
     });
-    console.log(`[OK] Datos insertados correctamente en fila ${rowIndex}:`, {transporte, capacitacion, conferencia});
+    console.log(`[OK] Datos insertados correctamente en fila ${rowIndex}:`, {transporte, capacitacion, conferencia, panel});
 
     res.json({ result: 'OK' });
   } catch (error) {
