@@ -1,4 +1,3 @@
-
 function getValueByColumn(obj, colName) {
     function normalize(str) {
         return String(str)
@@ -28,24 +27,90 @@ function formatGoogleDate(str) {
     return str || '';
 }
 
+/* ===== Navegación: Volver ===== */
+function _resolveDir() {
+    const p = window.location.pathname;
+    return p.slice(0, p.lastIndexOf('/') + 1); // carpeta actual con '/'
+}
+function _goTo(fileName) {
+    window.location.href = _resolveDir() + fileName;
+}
+function handleBackNavigation() {
+    // 1) query param ?from=
+    const params = new URLSearchParams(window.location.search);
+    const from = (params.get('from') || '').toLowerCase();
+    if (from === 'scanner') return _goTo('scanner.html');
+    if (from === 'cedula')  return _goTo('cedula.html');
+
+    // 2) referrer (mismo origen y páginas esperadas)
+    const ref = document.referrer;
+    try {
+        if (ref) {
+            const refURL = new URL(ref);
+            if (refURL.origin === window.location.origin) {
+                const path = refURL.pathname.toLowerCase();
+                if (path.endsWith('/scanner.html') || path.endsWith('/cedula.html')) {
+                    window.location.href = ref;
+                    return;
+                }
+            }
+        }
+    } catch (_) { /* ignorar parse errors */ }
+
+    // 3) historial
+    if (window.history.length > 1) {
+        window.history.back();
+        return;
+    }
+
+    // 4) fallback
+    _goTo('select.html');
+}
+
 window.addEventListener('DOMContentLoaded', function() {
+    // ====== Poblar datos ======
     const datos = localStorage.getItem('datosPersona');
     if (!datos) return;
     const persona = JSON.parse(datos);
 
     // Mapeo de campos del Google Sheet a los IDs de datosPersona.html
-    document.getElementById('nombre-participante').textContent = getValueByColumn(persona, "Nombre Huésped/Guest's name") || getValueByColumn(persona, "Nombre") || '';
-    document.getElementById('Ocupación/Occupancy').textContent = getValueByColumn(persona, "Ocupación/Occupancy") || getValueByColumn(persona, "Ocupación/Occupancy") || '';
-    document.getElementById('Noches/Nights').textContent = getValueByColumn(persona, "Noches/Nights") || getValueByColumn(persona, "Noches/Nights") || '';
-    document.getElementById('Categoría de habitación/RoomType').textContent = getValueByColumn(persona, "Categoría de habitación/RoomType") || getValueByColumn(persona, "Categoría de habitación/RoomType") || '';
+    const nombreEl = document.getElementById('nombre-participante');
+    if (nombreEl) {
+        nombreEl.textContent =
+            getValueByColumn(persona, "Nombre Huésped/Guest's name") ||
+            getValueByColumn(persona, "Nombre") || '';
+    }
+
+    const ocupEl = document.getElementById('Ocupación/Occupancy');
+    if (ocupEl) {
+        ocupEl.textContent =
+            getValueByColumn(persona, "Ocupación/Occupancy") ||
+            getValueByColumn(persona, "Ocupación/Occupancy") || '';
+    }
+
+    const nochesEl = document.getElementById('Noches/Nights');
+    if (nochesEl) {
+        nochesEl.textContent =
+            getValueByColumn(persona, "Noches/Nights") ||
+            getValueByColumn(persona, "Noches/Nights") || '';
+    }
+
+    const catEl = document.getElementById('Categoría de habitación/RoomType');
+    if (catEl) {
+        catEl.textContent =
+            getValueByColumn(persona, "Categoría de habitación/RoomType") ||
+            getValueByColumn(persona, "Categoría de habitación/RoomType") || '';
+    }
 
     var cedula = getValueByColumn(persona, 'Cedula');
     var cedulaInput = document.getElementById('cedulaInput');
     if (cedulaInput) cedulaInput.value = cedula;
+
     // Depuración: mostrar el objeto persona completo
     console.log('Objeto persona:', persona);
     const driveLink = getValueByColumn(persona, 'ADJUNTO CEDULAS O PASAPORTE');
     console.log('Link de Drive encontrado:', driveLink);
+
     // Extraer el fileId del link
     function getFileIdFromDriveLink(link) {
         const match = link ? link.match(/\/d\/([a-zA-Z0-9_-]+)/) : null;
@@ -58,7 +123,15 @@ window.addEventListener('DOMContentLoaded', function() {
         console.log('URL del PDF:', url);
         const iframe = document.getElementById('cedula-pdf');
         if (iframe) iframe.src = url;
-        // Guardar el fileId en localStorage para otros usos
         localStorage.setItem('cedulaFileId', fileId);
+    }
+
+    // ====== Botón Volver: anchor con href dentro del header (no el logout) ======
+    const backLink = document.querySelector('header .btnVolver[href]');
+    if (backLink) {
+        backLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            handleBackNavigation();
+        });
     }
 });

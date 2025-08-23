@@ -1,71 +1,74 @@
 <!DOCTYPE html>
 <html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../assets/css/scanner.css" />
+    <!-- jsQR desde CDN (minificado) -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <title>Scanner</title>
+    <script src="../assets/js/auth.js" defer></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!Auth.requireAuth()) return;
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="../style.css" />
-  <link rel="stylesheet" href="../assets/css/scanner.css" />
-  <!-- jsQR desde CDN (minificado) -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-  <title>Scanner</title>
-  <script src="../assets/js/auth.js" defer></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      if (!Auth.requireAuth()) return;
+        const btn = document.getElementById("btnLogout");
+        if (btn) {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault(); // evita navegación normal
+            Auth.logout(); // limpia la sesión y redirige
+          });
+        }
+      });
+    </script>
+  </head>
 
-      const btn = document.getElementById("btnLogout");
-      if (btn) {
-        btn.addEventListener("click", (e) => {
-          e.preventDefault(); // evita navegación normal
-          Auth.logout(); // limpia la sesión y redirige
-        });
-      }
-    });
-  </script>
-</head>
+  <body>
+    <header class="menu">
+        <a href="select.html" class="btnVolver"
+          ><img src="../assets/imgs/volver.png"
+        /></a>
+        <a href="select.html" class="btnHome"
+          ><img src="../assets/imgs/pagina-de-inicio.png"
+        /></a>
+      <button id="btnLogout" class="btnVolver">
+        <img src="../assets/imgs/cerrar-sesion.png" alt="Logout" />
+      </button>
+    </header>
 
-<body>
-  <header class="menu">
-    <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png" alt="Volver" /></a>
-    <button id="btnLogout" class="btnVolver">
-      <img src="../assets/imgs/cerrar-sesion.png" alt="Logout" />
-    </button>
-  </header>
+    <main class="main-content">
+      <div class="container">
+        <div class="content">
+          <h1>Escanea el QR</h1>
 
-  <main class="main-content">
-    <div class="container">
-      <div class="content">
-        <h1>Escanea el QR</h1>
+          <div class="marcoCamara">
+            <video id="video" autoplay muted playsinline></video>
+            <canvas id="canvas" style="display: none"></canvas>
+            <div class="enfoqueCamara"></div>
+          </div>
 
-        <div class="marcoCamara">
-          <video id="video" autoplay muted playsinline></video>
-          <canvas id="canvas" style="display: none"></canvas>
-          <div class="enfoqueCamara"></div>
+          <div class="controles">
+            <button id="startBtn" class="btn-scanner">Iniciar Cámara</button>
+            <button id="stopBtn" class="btn-scanner" style="display: none">
+              Detener Cámara
+            </button>
+          </div>
+
+          <div id="resultado" class="resultado" style="display: none"></div>
+          <div id="loading" class="loading" style="display: none"></div>
+          <div id="error" class="error" style="display: none"></div>
         </div>
-
-        <div class="controles">
-          <button id="startBtn" class="btn-scanner">Iniciar Cámara</button>
-          <button id="stopBtn" class="btn-scanner" style="display: none">
-            Detener Cámara
-          </button>
-        </div>
-
-        <div id="resultado" class="resultado" style="display: none"></div>
-        <div id="loading" class="loading" style="display: none"></div>
-        <div id="error" class="error" style="display: none"></div>
       </div>
-    </div>
-  </main>
+    </main>
 
-  <footer class="footer">
-    <img src="../assets/imgs/logo.png" class="logoFooter" alt="Logo Footer" />
-  </footer>
+    <footer class="footer">
+      <img src="../assets/imgs/logo.png" class="logoFooter" alt="Logo Footer" />
+    </footer>
 
-  <!-- Importante: app.js antes del scanner para tener consultarCedulaEnGoogleSheet -->
-  <script src="../app.js"></script>
-  <script src="../assets/js/scanner.js"></script>
-  <script src="../assets/js/consultaCedula.js"></script>
-</body>
-
+    <!-- Importante: app.js antes del scanner para tener consultarCedulaEnGoogleSheet -->
+    <script src="../app.js"></script>
+    <script src="../assets/js/scanner.js"></script>
+    <script src="../assets/js/consultaCedula.js"></script>
+  </body>
 </html>
