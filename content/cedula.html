@@ -1,15 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="../assets/css/cedula.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../assets/css/cedula.css" />
     <title>Cédula</title>
+    <script src="../assets/js/auth.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!Auth.requireAuth()) return;
+
+            const btn = document.getElementById("btnLogout");
+            if (btn) {
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault(); // evita navegación normal
+                    Auth.logout(); // limpia la sesión y redirige
+                });
+            }
+        });
+    </script>
 </head>
+
 <body>
     <header class="menu">
-        <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png"></a>
+        <a href="select.html" class="btnVolver"><img src="../assets/imgs/volver.png" /></a>
+        <button id="btnLogout" class="btnVolver">
+            <img src="../assets/imgs/cerrar-sesion.png" alt="Logout" />
+        </button>
     </header>
 
     <main class="main-content">
@@ -20,7 +39,8 @@
                     <form>
                         <div class="form-group">
                             <div class="input-icon">
-                                <input type="number" id="usuario" class="inputCedula form-input" placeholder="Ingresa la cédula" required>
+                                <input type="number" id="usuario" class="inputCedula form-input"
+                                    placeholder="Ingresa la cédula" required />
                             </div>
                         </div>
                         <button type="submit" class="login-button btnConsultar">
@@ -31,15 +51,15 @@
             </div>
         </div>
     </main>
-    
+
     <footer class="footer">
-        <img src="../assets/imgs/logo.png" class="logoFooter" alt="Logo Footer">
+        <img src="../assets/imgs/logo.png" class="logoFooter" alt="Logo Footer" />
     </footer>
 
     <!-- SheetJS y app.js -->
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <script src="../app.js"></script>
     <script src="../assets/js/consultaCedula.js"></script>
-    
 </body>
+
 </html>

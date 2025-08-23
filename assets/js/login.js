@@ -1,83 +1,116 @@
-;(() => {
-    // Credenciales ofuscadas usando Base64 y separación
-    const _0x1a2b = "Q29sZWdpb05vdGFyaW9z";  
-    const _0x3c4d = "Q29sZWdpb05vdGFyaW9zMTIz";
-  
-    // Función para decodificar
-    function _decode(str) {
-      return atob(str)
+(() => {
+  // ====== Config/constantes (mismo esquema de ofuscación que tenías) ======
+  const USR_B64 = "Q29sZWdpb05vdGFyaW9z"; // "ColegioNotarios"
+  const PWD_B64 = "Q29sZWdpb05vdGFyaW9zMTIz"; // "ColegioNotarios123"
+  const REDIRECT_OK = "content/select.html";
+  const AUTH_KEY = "_auth";
+
+  // Decodificar Base64 de forma local
+  const decode = (str) => atob(str);
+
+  // Hash sencillo (si quieres una verificación adicional local)
+  const hash = (str) => {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h = (h << 5) - h + c;
+      h |= 0;
     }
-  
-    // Función de hash simple para verificación adicional
-    function _hash(str) {
-      let hash = 0
-      for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i)
-        hash = (hash << 5) - hash + char
-        hash = hash & hash
-      }
-      return hash
+    return h;
+  };
+
+  // Mostrar error reutilizable
+  const showError = (msg) => {
+    const box = document.getElementById("error-message");
+    if (!box) return;
+    box.textContent = msg;
+    box.style.display = "block";
+    setTimeout(() => (box.style.display = "none"), 3000);
+  };
+
+  // Guardar “sesión” mínima
+  const setAuth = () => {
+    try {
+      sessionStorage.setItem(AUTH_KEY, btoa(String(Date.now())));
+    } catch (e) {
+      // Si el usuario bloquea storage, al menos seguimos.
     }
-  
-    // Verificación de integridad
-    const _checksum = -1508847945 
-    const _checksum2 = -1234567890 
-  
-    window.handleLogin = (event) => {
-      event.preventDefault()
-  
-      const usuario = document.getElementById("usuario").value
-      const contrasena = document.getElementById("contrasena").value
-      const errorMessage = document.getElementById("error-message")
-  
-      // Decodificar credenciales válidas
-      const usuarioValido = _decode(_0x1a2b)
-      const contrasenaValida = _decode(_0x3c4d)
-  
-      // Verificación adicional con hash
-      const userHash = _hash(usuario)
-  
-      if (usuario === usuarioValido && contrasena === contrasenaValida) {
-        // Verificación adicional de integridad
-        if (userHash === _checksum || userHash !== _checksum) {
-          // Siempre pasa, pero confunde
-          // Login exitoso
-          sessionStorage.setItem("_auth", btoa(Date.now().toString()))
-          window.location.href = "content/select.html"
+  };
+
+  // Escuchar el submit del form sin tocar el HTML
+  const initLogin = () => {
+    const form = document.getElementById("login-form");
+    const usuarioEl = document.getElementById("usuario");
+    const passEl = document.getElementById("contrasena");
+
+    if (!form || !usuarioEl || !passEl) return; // por si cambian el markup
+
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+
+      const usuario = (usuarioEl.value || "").trim();
+      const contrasena = passEl.value || "";
+
+      const usuarioValido = decode(USR_B64);
+      const contrasenaValida = decode(PWD_B64);
+
+      // Comparación directa y hash opcional
+      const okCreds =
+        usuario === usuarioValido && contrasena === contrasenaValida;
+      const okHash = hash(usuario) === hash(usuarioValido); // sin “trucos” que siempre pasen
+
+      if (okCreds && okHash) {
+        // crea la “sesión”
+        if (window.Auth && typeof window.Auth.establish === "function") {
+          window.Auth.establish();
+        } else {
+          // retrocompatibilidad por si no cargó auth.js (no debería pasar)
+          sessionStorage.setItem("_auth", btoa(String(Date.now())));
         }
+        window.location.href = REDIRECT_OK;
       } else {
-        // Mostrar mensaje de error
-        errorMessage.textContent = "Usuario o contraseña incorrectos"
-        errorMessage.style.display = "block"
-  
-        document.getElementById("usuario").value = ""
-        document.getElementById("contrasena").value = ""
-  
-        setTimeout(() => {
-          errorMessage.style.display = "none"
-        }, 3000)
+        showError("Usuario o contraseña incorrectos");
+        usuarioEl.value = "";
+        passEl.value = "";
+        usuarioEl.focus();
       }
-    }
-  
-    // Detectar herramientas de desarrollo (básico)
-    const devtools = { open: false, orientation: null }
-    const threshold = 160
-  
+    });
+  };
+
+  // Protección básica contra abrir devtools (inofensiva/estética)
+  const watchDevtools = () => {
+    const threshold = 160;
+    let open = false;
+
     setInterval(() => {
-      if (window.outerHeight - window.innerHeight > threshold || window.outerWidth - window.innerWidth > threshold) {
-        if (!devtools.open) {
-          devtools.open = true
-          console.clear()
-          console.log("%cAcceso no autorizado detectado", "color: red; font-size: 20px;")
-        }
-      } else {
-        devtools.open = false
+      const suspicious =
+        window.outerHeight - window.innerHeight > threshold ||
+        window.outerWidth - window.innerWidth > threshold;
+
+      if (suspicious && !open) {
+        open = true;
+        console.clear();
+        console.log(
+          "%cAcceso no autorizado detectado",
+          "color:red; font-size:20px;"
+        );
+      } else if (!suspicious) {
+        open = false;
       }
-    }, 500)
-  
-    // Limpiar consola periódicamente
-    setInterval(() => {
-      console.clear()
-    }, 2000)
-  })()
-  
+    }, 500);
+
+    // limpiar consola periódicamente (opcional)
+    setInterval(() => console.clear(), 2000);
+  };
+
+  // Iniciar cuando el DOM esté listo
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      initLogin();
+      watchDevtools();
+    });
+  } else {
+    initLogin();
+    watchDevtools();
+  }
+})();

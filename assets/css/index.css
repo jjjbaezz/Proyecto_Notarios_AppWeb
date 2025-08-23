@@ -6,23 +6,21 @@
     padding: 40px;
     width: 80%;
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-    display: flex
-;
+    display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
 }
 
-.login-container form{
+.login-container form {
     width: 100%;
-    display: flex
-;
+    display: flex;
     justify-content: center;
     flex-direction: column;
     align-items: end;
 }
 
-.logoLogin{
+.logoLogin {
     width: 30%;
     margin-bottom: 30px;
 }
@@ -110,8 +108,7 @@
         padding: 40px;
         width: 100%;
         box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        display: flex
-    ;
+        display: flex;
         justify-content: center;
         align-items: center;
         flex-direction: column;
