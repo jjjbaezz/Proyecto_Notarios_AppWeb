@@ -20,7 +20,7 @@
                 <div class="tarjeta-participante">
                     <div class="campo">
                         <p class="etiqueta">Nombre:</p>
-                        <p class="valor" id="Nombre"></p>
+                        <p class="valor" id="nombre-participante"></p>
                     </div>
                     
                     <div class="campo">
@@ -38,7 +38,6 @@
                         <p class="valor" id="Categoría de habitación/RoomType"></p>
                     </div>
 
-                    <!-- Reemplazando selects por botones que abren modal -->
                     <div class="selects-container">
                         <form id="formDatos" action="" method="POST">
                             <input type="hidden" id="cedulaInput" name="cedula">
@@ -70,16 +69,15 @@
                                 <button type="button" id="btnEnviar" class="btn-enviar">
                                     Enviar datos del participante
                                 </button>
+                                <div class="cedula-pdf-frame"  style="margin-top:32px;">
+                                    <h2 class="cedula-pdf-titulo">Documento de Identidad</h2>
+                                    <iframe id="cedula-pdf" frameborder="0"></iframe>
+                                </div>
                             </div>
                         </form>
                     </div>
                 </div>
             </div>
-                <!-- Mostrar PDF de la cédula o pasaporte -->
-                <div style="margin-top:32px; text-align:center;">
-                    <h3 style="margin-bottom:12px;">Documento de Identidad</h3>
-                    <iframe id="cedula-pdf" width="100%" height="500px" style="border:1px solid #ccc; max-width:600px;"></iframe>
-                </div>
         </div>
     </main>
 

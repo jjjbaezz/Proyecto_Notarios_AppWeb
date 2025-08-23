@@ -5,7 +5,7 @@ function getValueByColumn(obj, colName) {
             .replace(/\s+/g, '')
             .toLowerCase()
             .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, ''); // quita tildes/accentos
+            .replace(/[\u0300-\u036f]/g, '');
     }
     const target = normalize(colName);
     for (const key in obj) {
@@ -34,7 +34,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const persona = JSON.parse(datos);
 
     // Mapeo de campos del Google Sheet a los IDs de datosPersona.html
-    document.getElementById('Nombre').textContent = getValueByColumn(persona, "Nombre Huésped/Guest's name") || getValueByColumn(persona, "Nombre") || '';
+    document.getElementById('nombre-participante').textContent = getValueByColumn(persona, "Nombre Huésped/Guest's name") || getValueByColumn(persona, "Nombre") || '';
     document.getElementById('Ocupación/Occupancy').textContent = getValueByColumn(persona, "Ocupación/Occupancy") || getValueByColumn(persona, "Ocupación/Occupancy") || '';
     document.getElementById('Noches/Nights').textContent = getValueByColumn(persona, "Noches/Nights") || getValueByColumn(persona, "Noches/Nights") || '';
     document.getElementById('Categoría de habitación/RoomType').textContent = getValueByColumn(persona, "Categoría de habitación/RoomType") || getValueByColumn(persona, "Categoría de habitación/RoomType") || '';
@@ -44,7 +44,6 @@ window.addEventListener('DOMContentLoaded', function() {
     if (cedulaInput) cedulaInput.value = cedula;
     // Depuración: mostrar el objeto persona completo
     console.log('Objeto persona:', persona);
-    // Buscar el link de Drive usando la función robusta
     const driveLink = getValueByColumn(persona, 'ADJUNTO CEDULAS O PASAPORTE');
     console.log('Link de Drive encontrado:', driveLink);
     // Extraer el fileId del link
