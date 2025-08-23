@@ -1,5 +1,4 @@
 
-
 //Consulta de cedula al backend
 async function consultarCedulaBackend(cedula) {
   try {

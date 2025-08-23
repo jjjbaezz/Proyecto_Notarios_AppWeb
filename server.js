@@ -19,8 +19,7 @@ app.post('/agregar', async (req, res) => {
     const sheets = google.sheets({ version: 'v4', auth });
   const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4'; 
     const { cedula, transporte, capacitacion, conferencia, panel } = req.body;
-
-   
+      console.log(req.body)
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId,
       range: 'HUESPEDES - GUEST!A3:Z3',
@@ -116,16 +115,18 @@ app.get('/drive-file/:fileId', async (req, res) => {
   }
 });
 
-
 // --- CONSULTA DE CEDULA DESDE GOOGLE SHEET ---
-app.post('/agregar', async (req, res) => {
+app.post('/consultar-cedula', async (req, res) => {
   try {
     const sheets = google.sheets({ version: 'v4', auth });
-    const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
-    const { cedula, transporte, capacitacion, conferencia, panel } = req.body;
-
-    // Imprime en consola lo que se está enviando
-    console.log('[AGREGAR] Datos recibidos:', { cedula, transporte, capacitacion, conferencia, panel });
+    const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4'; 
+    const { cedula } = req.body;
+    console.log(req.body)
+    console.log(`[CONSULTA CEDULA] Consulta recibida para cédula: ${cedula}`);
+    if (!cedula) {
+      console.log('[CONSULTA CEDULA][ERROR] Cédula requerida');
+      return res.status(400).json({ error: 'Cédula requerida' });
+    }
 
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId,
@@ -137,70 +138,45 @@ app.post('/agregar', async (req, res) => {
       return String(str).replace(/\s+/g, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
     const colCedula = headers.findIndex(h => normalize(h) === 'cedula');
-    const colTransporte = headers.findIndex(h => normalize(h) === 'transporte');
-    const colCapacitacion = headers.findIndex(h => normalize(h) === 'capacitacion');
-    const colConferencia = headers.findIndex(h => normalize(h) === 'conferenciamags.');
-    const colPanel = headers.findIndex(h => normalize(h) === 'panel');
 
-    // Leer todas las filas de datos
     const dataRes = await sheets.spreadsheets.values.get({
       spreadsheetId,
       range: 'HUESPEDES - GUEST!A4:Z',
     });
     const rows = dataRes.data.values || [];
-    let rowIndex = -1;
 
     // Buscar la fila por cédula
-    let encontrada = false;
+    let participante = null;
     for (let i = 0; i < rows.length; i++) {
       const sheetValue = rows[i][colCedula];
       if (
         sheetValue &&
         String(sheetValue).trim().toLowerCase() === String(cedula).trim().toLowerCase()
       ) {
-        rowIndex = i + 4;
-        encontrada = true;
+        participante = rows[i];
+        console.log(`[CONSULTA CEDULA][OK] Cédula encontrada en fila ${i + 4}:`, sheetValue);
         break;
       }
     }
 
-    if (!encontrada) {
-      return res.status(404).json({ result: 'ERROR', error: 'Cédula no encontrada' });
+    if (!participante) {
+      console.log(`[CONSULTA CEDULA][ERROR] Cédula '${cedula}' no encontrada en la hoja.`);
+      return res.status(404).json({ error: 'Cédula no encontrada' });
     }
 
-    // Imprime en consola los campos que se van a actualizar
-    console.log('[AGREGAR] Campos a actualizar en Google Sheet:', updateColumns);
+    const datos = {};
+    headers.forEach((h, i) => {
+      datos[h] = participante[i] || '';
+    });
 
-    // Actualizar solo los campos que tienen valor
-    for (const item of updateColumns) {
-      const range = `HUESPEDES - GUEST!${columnLetter(item.col)}${rowIndex}`;
-      await sheets.spreadsheets.values.update({
-        spreadsheetId,
-        range,
-        valueInputOption: 'RAW',
-        requestBody: {
-          values: [[item.value]],
-        },
-      });
-    }
+    console.log(`[CONSULTA CEDULA][OK] Datos enviados al frontend:`, datos);
 
-    res.json({ result: 'OK' });
+    res.json({ result: 'OK', datos });
   } catch (error) {
-    res.status(500).json({ result: 'ERROR', error: error.message });
+    console.error('[CONSULTA CEDULA][ERROR]', error);
+    res.status(500).json({ error: 'Error consultando Google Sheet' });
   }
 });
-
-
-function columnLetter(index) {
-  let letter = '';
-  let temp = index + 1;
-  while (temp > 0) {
-    let mod = (temp - 1) % 26;
-    letter = String.fromCharCode(65 + mod) + letter;
-    temp = Math.floor((temp - mod) / 26);
-  }
-  return letter;
-}
 
 
 app.listen(PORT, () => {
