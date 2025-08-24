@@ -181,6 +181,28 @@
   transform: translateY(0);
 }
 
+.option-btn.selected {
+  background-color: #1766a3;
+  color: #fff;
+  border-color: #1766a3;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(23, 102, 163, 0.15);
+}
+
+.option-btn.selected:hover {
+  background-color: #124e7c;
+  border-color: #124e7c;
+  color: #fff;
+}
+
+.option-btn:hover:not(.selected) {
+  border-color: #004f84;
+  background-color: #f0f7ff;
+  color: #004f84;
+  box-shadow: 0 4px 12px rgba(0, 79, 132, 0.2);
+}
+
+
 .btn-enviar {
   width: 100%;
   padding: 15px 20px;
