@@ -1,21 +1,21 @@
-document.getElementById('btnEnviar').addEventListener('click', async function() {
+document.getElementById('btnEnviar').addEventListener('click', async function () {
     const transporte = document.getElementById('transporte-input').value;
     const capacitacion = document.getElementById('capacitacion-input').value;
     const conferencia = document.getElementById('conferencia-input').value;
     const panel = document.getElementById('panel-input').value;
     const cedula = document.getElementById('cedulaInput').value;
 
-     const datosEnviar = { cedula };
+    const datosEnviar = { cedula };
     if (transporte && transporte.trim() !== '') datosEnviar.transporte = transporte;
     if (capacitacion && capacitacion.trim() !== '') datosEnviar.capacitacion = capacitacion;
     if (conferencia && conferencia.trim() !== '') datosEnviar.conferencia = conferencia;
     if (panel && panel.trim() !== '') datosEnviar.panel = panel;
-  
+
     if (!cedula) {
         mostrarMensaje('No se encontró la cédula. Consulta primero la persona.', false);
         return;
     }
-   const endpoint = 'http://localhost:3000/agregar';
+    const endpoint = 'http://localhost:3000/agregar';
 
     const res = await fetch(endpoint, {
         method: 'POST',
@@ -54,7 +54,7 @@ function mostrarMensaje(texto, exito) {
         mensajeDiv.style.maxWidth = '320px';
         mensajeDiv.style.position = 'relative';
         mensajeDiv.style.zIndex = '10';
-      
+
         const tarjeta = document.querySelector('.tarjeta-participante');
         if (tarjeta && tarjeta.parentNode) {
             tarjeta.parentNode.insertBefore(mensajeDiv, tarjeta);

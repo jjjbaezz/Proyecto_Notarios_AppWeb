@@ -28,7 +28,7 @@ function formatGoogleDate(str) {
     return str || '';
 }
 
-window.addEventListener('DOMContentLoaded', function() {
+window.addEventListener('DOMContentLoaded', function () {
     const datos = localStorage.getItem('datosPersona');
     if (!datos) return;
     const persona = JSON.parse(datos);

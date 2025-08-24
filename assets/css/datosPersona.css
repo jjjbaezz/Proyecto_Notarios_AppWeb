@@ -189,17 +189,14 @@
   box-shadow: 0 4px 16px rgba(23, 102, 163, 0.15);
 }
 
-.option-btn.selected:hover {
-  background-color: #124e7c;
-  border-color: #124e7c;
-  color: #fff;
+.cap-item {
+  padding: 2px 0;
+  border-bottom: 1px solid #e0e7ef;
+  font-size: 0.98rem;
+  font-weight: 500;
 }
-
-.option-btn:hover:not(.selected) {
-  border-color: #004f84;
-  background-color: #f0f7ff;
-  color: #004f84;
-  box-shadow: 0 4px 12px rgba(0, 79, 132, 0.2);
+.cap-item:last-child {
+  border-bottom: none;
 }
 
 

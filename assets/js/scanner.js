@@ -79,7 +79,7 @@ class QRScanner {
       // iOS/Safari a veces requiere play() explícito
       try {
         await this.video.play()
-      } catch (_) {}
+      } catch (_) { }
 
       this.scanning = true
       this._hasRedirected = false
@@ -214,21 +214,21 @@ class QRScanner {
   extractCedulaFromQR(qrData) {
     try {
       const txt = (qrData || "").toString().trim();
-  
+
       // 1) 11 dígitos directos
       const m11 = txt.match(/\b\d{11}\b/);
       if (m11) return m11[0];
-  
+
       // 2) Con guiones XXX-XXXXXXX-X
       const mGuion = txt.match(/\b\d{3}-\d{7}-\d{1}\b/);
       if (mGuion) return mGuion[0].replace(/-/g, "");
-  
+
       // 3) Si es URL: leer parámetros ?cedula= / ?id= / ?documento=
       if (/^https?:\/\//i.test(txt)) {
         try {
           const u = new URL(txt);
           const p = u.searchParams;
-  
+
           // prioridades por nombre
           const keys = ["cedula", "cédula", "cedula_rd", "id", "documento", "dni", "ci"];
           for (const k of keys) {
@@ -240,7 +240,7 @@ class QRScanner {
               if (/^\d{1,20}$/.test(clean)) return clean;
             }
           }
-  
+
           // si no hay claves conocidas, prueba último parámetro numérico
           const allParams = [];
           p.forEach((v, k) => allParams.push([k, v]));
@@ -251,7 +251,7 @@ class QRScanner {
           }
         } catch (_) { /* continúa */ }
       }
-  
+
       // 4) JSON
       if (txt.includes("{")) {
         try {
@@ -265,11 +265,11 @@ class QRScanner {
           if (candidates.length) return candidates[candidates.length - 1]; // el último
         } catch (_) { /* continúa */ }
       }
-  
+
       // 5) Clave:valor en texto suelto
       const kv = txt.match(/(?:cedula|c[ée]dula|cedula_rd|id|documento|dni|ci)[":=\s]*["']?(\d{3}-?\d{7}-?\d{1}|\d{1,20})["']?/i);
       if (kv) return kv[1].replace(/-/g, "");
-  
+
       // 6) Delimitados por | ; , o saltos
       const parts = txt.split(/[|;,\n\r]/).map(s => s.trim());
       // prioriza 11 dígitos
@@ -279,18 +279,18 @@ class QRScanner {
       for (let i = parts.length - 1; i >= 0; i--) {
         if (/^\d{1,20}$/.test(parts[i])) return parts[i];
       }
-  
+
       // 7) Último recurso: toma la ÚLTIMA secuencia numérica del string
       const allNums = txt.match(/\d+/g);
       if (allNums && allNums.length) return allNums[allNums.length - 1];
-  
+
       return null;
     } catch (e) {
       console.error("extractCedulaFromQR error:", e);
       return null;
     }
-  }  
-}  
+  }
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   // Seguridad: verificar que la función global para consultar esté disponible

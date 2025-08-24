@@ -20,10 +20,10 @@ async function consultarCedulaBackend(cedula) {
   }
 }
 
-window.addEventListener('DOMContentLoaded', function() {
+window.addEventListener('DOMContentLoaded', function () {
   const btn = document.querySelector('.btnConsultar');
   if (btn) {
-    btn.addEventListener('click', function(e) {
+    btn.addEventListener('click', function (e) {
       e.preventDefault();
       const cedula = document.getElementById('usuario').value.trim();
       if (cedula) {

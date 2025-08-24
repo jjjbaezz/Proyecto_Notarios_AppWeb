@@ -10,23 +10,23 @@ app.use(cors());
 app.use(bodyParser.json());
 
 const auth = new google.auth.GoogleAuth({
-  keyFile: path.join(__dirname, 'evento-notarios-credentials.json'), 
+  keyFile: path.join(__dirname, 'evento-notarios-credentials.json'),
   scopes: ['https://www.googleapis.com/auth/spreadsheets'],
 });
 
 app.post('/agregar', async (req, res) => {
   try {
     const sheets = google.sheets({ version: 'v4', auth });
-  const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4'; 
+    const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
     const { cedula, transporte, capacitacion, conferencia, panel } = req.body;
-      console.log(req.body)
+    console.log(req.body)
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId,
       range: 'HUESPEDES - GUEST!A3:Z3',
     });
     const headers = headerRes.data.values[0];
-    
- 
+
+
     function normalize(str) {
       return String(str).replace(/\s+/g, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
@@ -53,7 +53,7 @@ app.post('/agregar', async (req, res) => {
         sheetValue &&
         String(sheetValue).trim().toLowerCase() === String(inputValue).trim().toLowerCase()
       ) {
-        rowIndex = i + 4; 
+        rowIndex = i + 4;
         encontrada = true;
         console.log(`[OK] Cédula encontrada: '${inputValue}' en fila ${rowIndex}`);
         break;
@@ -75,7 +75,7 @@ app.post('/agregar', async (req, res) => {
         values: [[transporte, capacitacion, conferencia, panel]],
       },
     });
-    console.log(`[OK] Datos insertados correctamente en fila ${rowIndex}:`, {transporte, capacitacion, conferencia, panel});
+    console.log(`[OK] Datos insertados correctamente en fila ${rowIndex}:`, { transporte, capacitacion, conferencia, panel });
 
     res.json({ result: 'OK' });
   } catch (error) {
@@ -119,7 +119,7 @@ app.get('/drive-file/:fileId', async (req, res) => {
 app.post('/consultar-cedula', async (req, res) => {
   try {
     const sheets = google.sheets({ version: 'v4', auth });
-    const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4'; 
+    const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
     const { cedula } = req.body;
     console.log(req.body)
     console.log(`[CONSULTA CEDULA] Consulta recibida para cédula: ${cedula}`);
