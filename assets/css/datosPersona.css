@@ -200,18 +200,24 @@
 }
 
 
-.btn-enviar {
+.btn-enviar,
+.btn-limpiar {
+  box-sizing: border-box;
   width: 100%;
   padding: 15px 20px;
   font-size: 18px;
   font-family: "Roboto", sans-serif;
   font-weight: bold;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  display: block;
+}
+
+.btn-enviar {
   background-color: #004f84;
   color: white;
   border: none;
-  border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
@@ -225,6 +231,21 @@
   transform: translateY(0);
   box-shadow: 0 2px 6px rgba(0, 79, 132, 0.2);
 }
+
+.btn-limpiar {
+  background-color: #fff;
+  color: #1766a3;
+  border: 2px solid #1766a3;
+  box-shadow: 0 2px 8px rgba(23, 102, 163, 0.07);
+  margin-top: 12px;
+}
+
+.btn-limpiar:hover {
+  background-color: #1766a3;
+  color: #fff;
+  border-color: #1766a3;
+}
+
 
 .tarjeta-participante {
   background: #fff;
