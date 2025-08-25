@@ -1,8 +1,8 @@
 
 //Consulta de cedula al backend
-async function consultarCedulaBackend(cedula) {
+async function consultarDocumentoBackend(cedula) {
   try {
-    const response = await fetch('http://localhost:3000/consultar-cedula', {
+    const response = await fetch('http://localhost:3000/consultar-documento', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cedula })
@@ -12,11 +12,11 @@ async function consultarCedulaBackend(cedula) {
       localStorage.setItem('datosPersona', JSON.stringify(data.datos));
       window.location.href = '../content/datosPersona.html';
     } else {
-      mostrarMensaje(data.error || 'La cédula ingresada no existe o no es válida. Por favor verifique e intente nuevamente.', false);
+      mostrarMensaje(data.error || 'El documento ingresado no existe o no es válido. Por favor verifique e intente nuevamente.', false);
     }
   } catch (err) {
-    console.error('Error consultando cédula:', err);
-    mostrarMensaje('Ocurrió un error al consultar la cédula.', false);
+    console.error('Error consultando documento:', err);
+    mostrarMensaje('Ocurrió un error al consultar el documento.', false);
   }
 }
 
@@ -27,9 +27,9 @@ window.addEventListener('DOMContentLoaded', function () {
       e.preventDefault();
       const cedula = document.getElementById('usuario').value.trim();
       if (cedula) {
-        consultarCedulaBackend(cedula);
+        consultarDocumentoBackend(cedula);
       } else {
-        mostrarMensaje('Por favor ingrese una cédula.', false);
+        mostrarMensaje('Por favor ingrese el número de documento.', false);
       }
     });
   }

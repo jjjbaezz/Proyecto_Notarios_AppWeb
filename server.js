@@ -55,14 +55,14 @@ app.post('/agregar', async (req, res) => {
       ) {
         rowIndex = i + 4;
         encontrada = true;
-        console.log(`[OK] Cédula encontrada: '${inputValue}' en fila ${rowIndex}`);
+        console.log(`[OK] Documento de identidiad encontrado: '${inputValue}' en fila ${rowIndex}`);
         break;
       }
     }
 
     if (!encontrada) {
-      console.log(`[ERROR] Cédula '${cedula}' no encontrada en la hoja.`);
-      return res.status(404).json({ result: 'ERROR', error: 'Cédula no encontrada' });
+      console.log(`[ERROR] Documento '${cedula}' no encontradao en la hoja.`);
+      return res.status(404).json({ result: 'ERROR', error: 'Numero de documento no encontrado' });
     }
 
     // Actualizar las columnas específicas en la fila encontrada
@@ -115,17 +115,17 @@ app.get('/drive-file/:fileId', async (req, res) => {
   }
 });
 
-// --- CONSULTA DE CEDULA DESDE GOOGLE SHEET ---
-app.post('/consultar-cedula', async (req, res) => {
+// --- CONSULTA DE DOCUMENTO DESDE GOOGLE SHEET ---
+app.post('/consultar-documento', async (req, res) => {
   try {
     const sheets = google.sheets({ version: 'v4', auth });
     const spreadsheetId = '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
     const { cedula } = req.body;
     console.log(req.body)
-    console.log(`[CONSULTA CEDULA] Consulta recibida para cédula: ${cedula}`);
+    console.log(`[CONSULTA DOCUMENTO] Consulta recibida para documento: ${cedula}`);
     if (!cedula) {
-      console.log('[CONSULTA CEDULA][ERROR] Cédula requerida');
-      return res.status(400).json({ error: 'Cédula requerida' });
+      console.log('[CONSULTA DOCUMENTO][ERROR] Documento requerido');
+      return res.status(400).json({ error: 'Documento requerido' });
     }
 
     const headerRes = await sheets.spreadsheets.values.get({
@@ -154,14 +154,14 @@ app.post('/consultar-cedula', async (req, res) => {
         String(sheetValue).trim().toLowerCase() === String(cedula).trim().toLowerCase()
       ) {
         participante = rows[i];
-        console.log(`[CONSULTA CEDULA][OK] Cédula encontrada en fila ${i + 4}:`, sheetValue);
+        console.log(`[CONSULTA DOCUMENTO][OK] Documento encontrado en fila ${i + 4}:`, sheetValue);
         break;
       }
     }
 
     if (!participante) {
-      console.log(`[CONSULTA CEDULA][ERROR] Cédula '${cedula}' no encontrada en la hoja.`);
-      return res.status(404).json({ error: 'Cédula no encontrada' });
+      console.log(`[CONSULTA DOCUMENTO][ERROR] Documento '${cedula}' no encontrado en la hoja.`);
+      return res.status(404).json({ error: 'Documento no encontrado' });
     }
 
     const datos = {};
@@ -169,11 +169,11 @@ app.post('/consultar-cedula', async (req, res) => {
       datos[h] = participante[i] || '';
     });
 
-    console.log(`[CONSULTA CEDULA][OK] Datos enviados al frontend:`, datos);
+    console.log(`[CONSULTA DOCUMENTO][OK] Datos enviados al frontend:`, datos);
 
     res.json({ result: 'OK', datos });
   } catch (error) {
-    console.error('[CONSULTA CEDULA][ERROR]', error);
+    console.error('[CONSULTA DOCUMENTO][ERROR]', error);
     res.status(500).json({ error: 'Error consultando Google Sheet' });
   }
 });
