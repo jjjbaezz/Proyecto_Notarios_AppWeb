@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-  let capacitacionesSeleccionadas = [];
+  window.capacitacionesSeleccionadas = [];
   const maxCapacitaciones = 5;
 
   optionButtons.forEach((button) => {
@@ -15,12 +15,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const target = this.getAttribute("data-target");
 
       if (target === "capacitacion") {
-        if (capacitacionesSeleccionadas.includes(value)) {
-          capacitacionesSeleccionadas = capacitacionesSeleccionadas.filter(v => v !== value);
+        if (window.capacitacionesSeleccionadas.includes(value)) {
+          window.capacitacionesSeleccionadas = window.capacitacionesSeleccionadas.filter(v => v !== value);
           this.classList.remove("selected");
         } else {
-          if (capacitacionesSeleccionadas.length < maxCapacitaciones) {
-            capacitacionesSeleccionadas.push(value);
+          if (window.capacitacionesSeleccionadas.length < maxCapacitaciones) {
+            window.capacitacionesSeleccionadas.push(value);
             this.classList.add("selected");
           } else {
             mostrarMensajeCapacitacion("Solo puedes seleccionar hasta 5 capacitaciones.");
@@ -29,15 +29,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         // Actualizar el texto del botón principal
         const selectedText = document.getElementById(target + "-selected");
-        selectedText.innerHTML = capacitacionesSeleccionadas.length > 0
-          ? capacitacionesSeleccionadas.map(cap => `<div class="cap-item">${cap}</div>`).join("")
+        selectedText.innerHTML = window.capacitacionesSeleccionadas.length > 0
+          ? window.capacitacionesSeleccionadas.map(cap => `<div class="cap-item">${cap}</div>`).join("")
           : "Selecciona capacitación";
         selectedText.style.color = "#004f84";
         selectedText.style.fontWeight = "600";
         // Actualizar el input hidden
         const hiddenInput = document.getElementById(target + "-input");
-        hiddenInput.value = capacitacionesSeleccionadas.join("\n\n");
-        // No cerrar el modal para selección múltiple
+        hiddenInput.value = window.capacitacionesSeleccionadas.join("\n\n");
       } else {
         // Selección simple para otros modales
         const selectedText = document.getElementById(target + "-selected");
