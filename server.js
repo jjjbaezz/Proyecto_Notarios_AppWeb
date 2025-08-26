@@ -1,5 +1,5 @@
 const express = require('express');
-const { downloadFile, getFileMetadata } = require('./drive');
+const { downloadFile, getFileMetadata } = require('./assets/js/drive');
 const { google } = require('googleapis');
 const cors = require('cors');
 const bodyParser = require('body-parser');

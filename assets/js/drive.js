@@ -2,7 +2,7 @@ const { google } = require('googleapis');
 const path = require('path');
 
 const auth = new google.auth.GoogleAuth({
-  keyFile: path.join(__dirname, 'evento-notarios-credentials.json'),
+  keyFile: path.join(__dirname, '../../evento-notarios-credentials.json'),
   scopes: ['https://www.googleapis.com/auth/drive.readonly'],
 });
 
