@@ -135,3 +135,42 @@ window.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+document.getElementById('btnLimpiar').addEventListener('click', function () {
+ 
+    ['transporte', 'conferencia', 'panel'].forEach(target => {
+        const selectedText = document.getElementById(target + '-selected');
+        if (selectedText) {
+            selectedText.textContent = 'Selecciona ' + target;
+            selectedText.style.color = '';
+            selectedText.style.fontWeight = '';
+        }
+        const hiddenInput = document.getElementById(target + '-input');
+        if (hiddenInput) hiddenInput.value = '';
+        const trigger = document.querySelector(`[data-modal="${target}-modal"]`);
+        if (trigger) {
+            trigger.classList.remove('capacitacion-seleccionada');
+            trigger.style.borderColor = '#e0e0e0';
+            trigger.style.backgroundColor = '#fff';
+            trigger.style.color = '#333';
+        }
+    });
+
+    capacitacionesSeleccionadas = [];
+    const capSelectedText = document.getElementById('capacitacion-selected');
+    if (capSelectedText) {
+        capSelectedText.textContent = 'Selecciona capacitación';
+        capSelectedText.style.color = '';
+        capSelectedText.style.fontWeight = '';
+    }
+    const capHiddenInput = document.getElementById('capacitacion-input');
+    if (capHiddenInput) capHiddenInput.value = '';
+    document.querySelectorAll('.option-btn[data-target="capacitacion"]').forEach(btn => btn.classList.remove('selected'));
+    const capTrigger = document.querySelector('[data-modal="capacitacion-modal"]');
+    if (capTrigger) {
+        capTrigger.classList.remove('capacitacion-seleccionada');
+        capTrigger.style.borderColor = '#e0e0e0';
+        capTrigger.style.backgroundColor = '#fff';
+        capTrigger.style.color = '#333';
+    }
+});

@@ -66,10 +66,10 @@
     <script src="assets/js/login.js" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-          // Si alguien navega al login estando "dentro", esto borra la sesión
-          if (window.Auth && typeof Auth.hardResetOnLogin === "function") {
-            Auth.hardResetOnLogin();
-          }
+            // Si alguien navega al login estando "dentro", esto borra la sesión
+            if (window.Auth && typeof Auth.hardResetOnLogin === "function") {
+                Auth.hardResetOnLogin();
+            }
         });
     </script>
 </body>
