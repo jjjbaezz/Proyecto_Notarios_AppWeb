@@ -1,9 +1,8 @@
 // assets/js/auth.js
 (() => {
-  const KEY_B64 = "X2F1dGg="; // "_auth"
+  const KEY_B64 = "X2F1dGg=";
   const KEY = atob(KEY_B64);
 
-  // Detecta automáticamente la URL correcta del login según desde dónde se cargue
   const LOGIN_URL = (() => {
     try {
       const p = location.pathname;
@@ -13,8 +12,8 @@
     }
   })();
 
-  const SESSION_TTL_MS = 1000 * 60 * 60; // 1 hora
-  const IDLE_TIMEOUT_MS = 1000 * 60 * 30; // 30 min sin actividad => logout
+  const SESSION_TTL_MS = 1000 * 60 * 60; 
+  const IDLE_TIMEOUT_MS = 1000 * 60 * 30; 
 
   // Helpers
   const now = () => Date.now();
@@ -26,7 +25,6 @@
       const ts = Number(tsStr);
       if (!ts || !nonce || !chk) return null;
 
-      // check básico (ofuscación ligera, NO seguridad real)
       if (chk !== String((String(ts).length + nonce.length) % 13)) return null;
 
       return { ts, nonce };
@@ -43,9 +41,8 @@
 
   const isExpired = (ts) => now() - ts > SESSION_TTL_MS;
 
-  // API pública
+ 
   const Auth = {
-    // Llamar DESPUÉS de validar user/pass en login.js
     establish() {
       const ts = now();
       const nonce = Math.random().toString(36).slice(2, 10);
@@ -56,7 +53,6 @@
       try { localStorage.setItem(KEY + "_sync", String(ts)); } catch { }
     },
 
-    // Forzar que haya sesión en páginas /content/*
     requireAuth() {
       const token = getToken();
       const parsed = token ? parseToken(token) : null;
@@ -69,14 +65,12 @@
       return true;
     },
 
-    // finaliza sesión manualmente (para botón “Salir”)
     logout() {
       clearToken();
       try { localStorage.setItem(KEY + "_logout", String(now())); } catch { }
       window.location.replace(LOGIN_URL);
     },
 
-    // refresca “actividad” (extiende la sesión mientras el usuario interactúa)
     touch() {
       const token = getToken();
       const parsed = token ? parseToken(token) : null;
@@ -88,13 +82,11 @@
       }
     },
 
-    // 🔒 Llamar en index.html (login): borra sesión y bloquea volver con "Atrás"
     hardResetOnLogin() {
-      // 1) borrar sesión y sincronizar logout en otras pestañas
+    
       clearToken();
       try { localStorage.setItem(KEY + "_logout", String(now())); } catch { }
 
-      // 2) impedir volver con el botón Atrás a páginas protegidas cacheadas
       try {
         history.replaceState(null, "", location.href);
         window.addEventListener("popstate", () => {
@@ -104,7 +96,6 @@
     }
   };
 
-  // Sincronización entre pestañas: logout y “heartbeat”
   window.addEventListener("storage", (e) => {
     if (e.key === KEY + "_logout") {
       clearToken();
@@ -115,7 +106,6 @@
     }
   });
 
-  // Auto-logout por inactividad en la pestaña actual
   let idleTimer;
   const resetIdle = () => {
     clearTimeout(idleTimer);

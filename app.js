@@ -1,7 +1,7 @@
 function normalizeKey(s) {
   return (s || "")
     .toString()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // quita tildes
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "") 
     .replace(/\s+/g, "")
     .toLowerCase();
 }
@@ -12,18 +12,15 @@ function digitsOnly(s) {
 
 function stripLeadingZeros(s) {
   const x = String(s || "");
-  // conservar "0" si todos eran ceros
   const y = x.replace(/^0+/, "");
   return y.length ? y : "0";
 }
 
 function equalIdFlexible(a, b) {
-  // 1) Igualdad directa por string “tal cual”
   const sa = String(a || "").trim();
   const sb = String(b || "").trim();
   if (sa === sb) return true;
 
-  // 2) Igualdad ignorando guiones y ceros a la izquierda
   const da = stripLeadingZeros(digitsOnly(sa));
   const db = stripLeadingZeros(digitsOnly(sb));
   return da === db;

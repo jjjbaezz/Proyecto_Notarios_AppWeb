@@ -12,7 +12,6 @@ function getValueByColumn(obj, colName) {
             return obj[key];
         }
     }
-    console.warn(`[WARN] No se encontró la columna '${colName}' en el objeto`, obj);
     return '';
 }
 
@@ -68,7 +67,6 @@ function handleBackNavigation() {
 }
 
 window.addEventListener('DOMContentLoaded', function() {
-    // ====== Poblar datos ======
     const datos = localStorage.getItem('datosPersona');
     if (!datos) return;
     const persona = JSON.parse(datos);
@@ -106,10 +104,7 @@ window.addEventListener('DOMContentLoaded', function() {
     var cedulaInput = document.getElementById('cedulaInput');
     if (cedulaInput) cedulaInput.value = cedula;
 
-    // Depuración: mostrar el objeto persona completo
-    console.log('Objeto persona:', persona);
     const driveLink = getValueByColumn(persona, 'ADJUNTO CEDULAS O PASAPORTE');
-    console.log('Link de Drive encontrado:', driveLink);
 
     // Extraer el fileId del link
     function getFileIdFromDriveLink(link) {
@@ -117,10 +112,8 @@ window.addEventListener('DOMContentLoaded', function() {
         return match ? match[1] : null;
     }
     const fileId = getFileIdFromDriveLink(driveLink);
-    console.log('FileId extraído:', fileId);
     if (fileId) {
         const url = `http://localhost:3000/drive-file/${fileId}`;
-        console.log('URL del PDF:', url);
         const iframe = document.getElementById('cedula-pdf');
         if (iframe) iframe.src = url;
         localStorage.setItem('cedulaFileId', fileId);
@@ -156,16 +149,25 @@ document.getElementById('btnLimpiar').addEventListener('click', function () {
         }
     });
 
-    capacitacionesSeleccionadas = [];
+       // Limpiar variable global
+    window.capacitacionesSeleccionadas = [];
+
+    // Limpiar resumen
     const capSelectedText = document.getElementById('capacitacion-selected');
     if (capSelectedText) {
         capSelectedText.textContent = 'Selecciona capacitación';
         capSelectedText.style.color = '';
         capSelectedText.style.fontWeight = '';
     }
+
+    // Limpiar input hidden
     const capHiddenInput = document.getElementById('capacitacion-input');
     if (capHiddenInput) capHiddenInput.value = '';
+
+    // Quitar selección visual de los botones
     document.querySelectorAll('.option-btn[data-target="capacitacion"]').forEach(btn => btn.classList.remove('selected'));
+
+    // Quitar clase de resumen
     const capTrigger = document.querySelector('[data-modal="capacitacion-modal"]');
     if (capTrigger) {
         capTrigger.classList.remove('capacitacion-seleccionada');
