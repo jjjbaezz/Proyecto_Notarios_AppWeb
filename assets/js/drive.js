@@ -1,40 +1,35 @@
+// assets/js/drive.js
 const { google } = require('googleapis');
 const path = require('path');
 
+const keyFile =
+  process.env.GOOGLE_APPLICATION_CREDENTIALS
+    ? process.env.GOOGLE_APPLICATION_CREDENTIALS
+    : path.join(__dirname, '../../evento-notarios-credentials.json');
+
 const auth = new google.auth.GoogleAuth({
-  keyFile: path.join(__dirname, '../../evento-notarios-credentials.json'),
+  keyFile,
   scopes: ['https://www.googleapis.com/auth/drive.readonly'],
 });
 
-const drive = google.drive({ version: 'v3', auth });
+async function downloadFile(fileId, opts = {}) {
+  const client = await auth.getClient();
+  const drive = google.drive({ version: 'v3', auth: client });
 
-/**
- * Descarga un archivo de Google Drive por su ID y lo retorna como buffer
- * @param {string} fileId - El ID del archivo en Google Drive
- * @returns {Promise<Buffer>} - Buffer del archivo descargado
- */
-async function downloadFile(fileId) {
-  const res = await drive.files.get({
-    fileId,
-    alt: 'media',
-  }, { responseType: 'arraybuffer' });
-  return Buffer.from(res.data);
+  if (opts.asStream) {
+    const res = await drive.files.get({ fileId, alt: 'media' }, { responseType: 'stream' });
+    return res.data; // stream
+  }
+
+  const res = await drive.files.get({ fileId, alt: 'media' }, { responseType: 'arraybuffer' });
+  return Buffer.from(res.data); // buffer
 }
 
-/**
- * Obtiene los metadatos de un archivo de Google Drive
- * @param {string} fileId
- * @returns {Promise<Object>}
- */
 async function getFileMetadata(fileId) {
-  const res = await drive.files.get({
-    fileId,
-    fields: 'id, name, mimeType',
-  });
+  const client = await auth.getClient();
+  const drive = google.drive({ version: 'v3', auth: client });
+  const res = await drive.files.get({ fileId, fields: 'id,name,mimeType' });
   return res.data;
 }
 
-module.exports = {
-  downloadFile,
-  getFileMetadata,
-};
+module.exports = { downloadFile, getFileMetadata };

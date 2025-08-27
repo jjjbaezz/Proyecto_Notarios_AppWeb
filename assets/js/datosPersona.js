@@ -150,7 +150,7 @@ function getValueByColumn(obj, colName) {
       const fileId = getFileIdFromDriveLink(driveLink);
       if (fileId) {
         try {
-          const url = `http://localhost:3000/drive-file/${fileId}`;
+          const url = `${CONFIG.API_BASE}/drive-file/${fileId}`;
           const iframe = document.getElementById('cedula-pdf');
           if (iframe) iframe.src = url;
         } catch (e) { _logErr('set iframe src', e, { fileId }); }
