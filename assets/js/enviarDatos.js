@@ -25,7 +25,7 @@ document.getElementById('btnEnviar').addEventListener('click', async function ()
         return;
     }
 
-    const endpoint = 'http://localhost:3000/agregar';
+    const endpoint = `${CONFIG.API_BASE}/agregar`;
 
     const res = await fetch(endpoint, {
         method: 'POST',

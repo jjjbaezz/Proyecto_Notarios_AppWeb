@@ -2,7 +2,7 @@
 //Consulta de cedula al backend
 async function consultarDocumentoBackend(cedula) {
   try {
-    const response = await fetch('http://localhost:3000/consultar-documento', {
+    const response = await fetch(`${CONFIG.API_BASE}/consultar-documento`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cedula })
