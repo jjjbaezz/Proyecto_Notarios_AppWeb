@@ -82,21 +82,18 @@ window.addEventListener('DOMContentLoaded', function() {
     const ocupEl = document.getElementById('Ocupación/Occupancy');
     if (ocupEl) {
         ocupEl.textContent =
-            getValueByColumn(persona, "Ocupación/Occupancy") ||
             getValueByColumn(persona, "Ocupación/Occupancy") || '';
     }
 
     const nochesEl = document.getElementById('Noches/Nights');
     if (nochesEl) {
         nochesEl.textContent =
-            getValueByColumn(persona, "Noches/Nights") ||
             getValueByColumn(persona, "Noches/Nights") || '';
     }
 
     const catEl = document.getElementById('Categoría de habitación/RoomType');
     if (catEl) {
         catEl.textContent =
-            getValueByColumn(persona, "Categoría de habitación/RoomType") ||
             getValueByColumn(persona, "Categoría de habitación/RoomType") || '';
     }
 
