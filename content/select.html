@@ -9,19 +9,6 @@
     <link rel="icon" type="image/png" href="../assets/imgs/logoLogin.png">
     <title>Dashboard</title>
     <script src="../assets/js/auth.js" defer></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            if (!Auth.requireAuth()) return;
-
-            const btn = document.getElementById("btnLogout");
-            if (btn) {
-                btn.addEventListener("click", (e) => {
-                    e.preventDefault(); // evita navegación normal
-                    Auth.logout(); // limpia la sesión y redirige
-                });
-            }
-        });
-    </script>
 </head>
 
 <body>
