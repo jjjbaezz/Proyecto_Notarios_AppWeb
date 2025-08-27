@@ -1,29 +1,47 @@
 // assets/js/auth.js
 (() => {
-  // ===== Claves y constantes =====
+  // ===== Constantes de sesión y storage =====
   const KEYS = {
-    FLAG: "auth_ok",                // "1" => logueado
-    TOKEN: "auth_token",            // base64 "ts|nonce" para TTL
-    LOCK: "auth_redirect_lock",     // evita bucles de redirección
-    SYNC_LOGIN: "auth_sync_login",  // broadcast via storage
-    SYNC_LOGOUT: "auth_sync_logout" // broadcast via storage
+    FLAG: "auth_ok",               // "1" => logueado
+    TOKEN: "auth_token",           // base64 "ts|nonce" para TTL
+    LOCK: "auth_redirect_lock",    // evita bucles de redirección
+    SYNC_LOGIN: "auth_sync_login", // broadcast via storage
+    SYNC_LOGOUT: "auth_sync_logout"
   };
 
   const SESSION_TTL_MS  = 1000 * 60 * 60; // 1h
   const IDLE_TIMEOUT_MS = 1000 * 60 * 30; // 30 min
   const LOCK_TTL_MS     = 3000;           // 3s
 
+  // ===== Utilidades de error (no invasivas) =====
+  const normalizeError = (err) => {
+    if (err instanceof Error) return err;
+    try { return new Error(typeof err === "string" ? err : JSON.stringify(err)); }
+    catch { return new Error(String(err)); }
+  };
+  const logError = (scope, err, extra = {}) => {
+    try { console.error(`[auth] ${scope}:`, normalizeError(err), extra); } catch {}
+  };
+
   // ===== Helpers =====
   const now = () => Date.now();
   const ls = {
-    get: k => { try { return localStorage.getItem(k); } catch { return null; } },
-    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
-    del: k => { try { localStorage.removeItem(k); } catch {} },
+    get: (k) => {
+      try { return localStorage.getItem(k); }
+      catch (e) { logError("ls.get", e, { key: k }); return null; }
+    },
+    set: (k, v) => {
+      try { localStorage.setItem(k, v); }
+      catch (e) { logError("ls.set", e, { key: k }); }
+    },
+    del: (k) => {
+      try { localStorage.removeItem(k); }
+      catch (e) { logError("ls.del", e, { key: k }); }
+    },
   };
 
   const isContentPath = () => location.pathname.includes("/content/");
   const isLoginPage = () => {
-    // Si NO es /content/ asumimos login; o si termina en index.html
     if (!isContentPath()) return true;
     return /(?:^|\/)index\.html?$/.test(location.pathname);
   };
@@ -36,11 +54,15 @@
       const [tsStr] = raw.split("|");
       const ts = Number(tsStr);
       return ts ? { ts } : null;
-    } catch { return null; }
+    } catch (e) {
+      logError("parseToken", e);
+      return null;
+    }
   };
-  const makeToken = () => btoa(`${now()}|${Math.random().toString(36).slice(2,10)}`);
+  const makeToken = () =>
+    btoa(`${now()}|${Math.random().toString(36).slice(2, 10)}`);
 
-  // Candado anti-loop (cuando dos pestañas quieren redirigir)
+  // Candado anti-loop
   const setLock = () => ls.set(KEYS.LOCK, String(now()));
   const clearLock = () => ls.del(KEYS.LOCK);
   const lockActive = () => {
@@ -50,7 +72,8 @@
 
   // BroadcastChannel opcional
   let bc = null;
-  try { bc = new BroadcastChannel("auth_channel"); } catch {}
+  try { bc = new BroadcastChannel("auth_channel"); }
+  catch (e) { logError("BroadcastChannel:init", e); }
 
   // ===== API Pública =====
   const Auth = {
@@ -58,8 +81,11 @@
       ls.set(KEYS.FLAG, "1");
       ls.set(KEYS.TOKEN, makeToken());
       clearLock();
-      ls.set(KEYS.SYNC_LOGIN, String(now())); // notifica otras pestañas
-      if (bc) { try { bc.postMessage({ type: "login" }); } catch {} }
+      ls.set(KEYS.SYNC_LOGIN, String(now()));
+      if (bc) {
+        try { bc.postMessage({ type: "login" }); }
+        catch (e) { logError("bc.postMessage(login)", e); }
+      }
       location.replace(HOME_URL);
     },
 
@@ -97,17 +123,23 @@
       ls.del(KEYS.TOKEN);
       clearLock();
       ls.set(KEYS.SYNC_LOGOUT, String(now()));
-      if (bc) { try { bc.postMessage({ type: "logout" }); } catch {} }
+      if (bc) {
+        try { bc.postMessage({ type: "logout" }); }
+        catch (e) { logError("bc.postMessage(logout)", e); }
+      }
       location.replace(LOGIN_URL);
     },
 
+    // Limpia estado previo en el login para entrar "fresco"
     hardResetOnLogin() {
-      // Llamar automáticamente en el login para entrar "limpio"
       ls.del(KEYS.FLAG);
       ls.del(KEYS.TOKEN);
       clearLock();
       ls.set(KEYS.SYNC_LOGOUT, String(now()));
-      if (bc) { try { bc.postMessage({ type: "logout" }); } catch {} }
+      if (bc) {
+        try { bc.postMessage({ type: "logout" }); }
+        catch (e) { logError("bc.postMessage(hardReset)", e); }
+      }
     },
   };
 
@@ -122,59 +154,76 @@
       idleTimer = setTimeout(() => Auth.logout(), IDLE_TIMEOUT_MS);
     }
   };
-  ["click","keydown","mousemove","scroll","touchstart","visibilitychange"].forEach(e =>
-    document.addEventListener(e, resetIdle, { passive: true })
-  );
-  resetIdle();
+  ["click","keydown","mousemove","scroll","touchstart","visibilitychange"].forEach((e) => {
+    try { document.addEventListener(e, resetIdle, { passive: true }); }
+    catch (err) { logError("addEventListener", err, { event: e }); }
+  });
+  try { resetIdle(); } catch (e) { logError("resetIdle:init", e); }
 
   // ===== Sync entre pestañas (localStorage) =====
   window.addEventListener("storage", (e) => {
-    if (e.key === KEYS.SYNC_LOGOUT) {
-      ls.del(KEYS.FLAG);
-      ls.del(KEYS.TOKEN);
-      clearLock();
-      if (!isLoginPage()) location.replace(LOGIN_URL);
-    }
-    if (e.key === KEYS.SYNC_LOGIN) {
-      // Si quieres, en la página de login puedes saltar al home:
-      // if (isLoginPage()) location.replace(HOME_URL);
+    try {
+      if (e.key === KEYS.SYNC_LOGOUT) {
+        ls.del(KEYS.FLAG);
+        ls.del(KEYS.TOKEN);
+        clearLock();
+        if (!isLoginPage()) location.replace(LOGIN_URL);
+      }
+      if (e.key === KEYS.SYNC_LOGIN) {
+        // Si se desea, en la página de login se puede redirigir al home.
+        // if (isLoginPage()) location.replace(HOME_URL);
+      }
+    } catch (err) {
+      logError("storage:event", err, { key: e?.key });
     }
   });
 
   // ===== Sync por BroadcastChannel =====
   if (bc) {
     bc.onmessage = (ev) => {
-      if (!ev || !ev.data) return;
-      if (ev.data.type === "logout") {
-        ls.del(KEYS.FLAG);
-        ls.del(KEYS.TOKEN);
-        clearLock();
-        if (!isLoginPage()) location.replace(LOGIN_URL);
+      try {
+        if (!ev || !ev.data) return;
+        if (ev.data.type === "logout") {
+          ls.del(KEYS.FLAG);
+          ls.del(KEYS.TOKEN);
+          clearLock();
+          if (!isLoginPage()) location.replace(LOGIN_URL);
+        }
+        // "login" opcional en login page
+      } catch (err) {
+        logError("bc.onmessage", err);
       }
-      // "login" opcional en login page
     };
   }
 
   // ===== Auto-boot sin scripts inline =====
   document.addEventListener("DOMContentLoaded", () => {
-    const protectedByAttr = document.body?.dataset?.protected === "true";
-    const protectedByPath = isContentPath(); // fallback por ruta
+    try {
+      const protectedByAttr = document.body?.dataset?.protected === "true";
+      const protectedByPath = isContentPath(); // fallback por ruta
 
-    if (protectedByAttr || protectedByPath) {
-      // Página protegida: exige sesión
-      if (!Auth.requireAuth()) return;
+      if (protectedByAttr || protectedByPath) {
+        // Página protegida: exige sesión
+        if (!Auth.requireAuth()) return;
 
-      // Hook automático para botón de logout (si existe)
-      const btn = document.getElementById("btnLogout");
-      if (btn) {
-        btn.addEventListener("click", (e) => {
-          e.preventDefault();
-          Auth.logout();
-        });
+        // Hook para botón de logout (si existe)
+        const btn = document.getElementById("btnLogout");
+        if (btn) {
+          btn.addEventListener("click", (e) => {
+            try {
+              e.preventDefault();
+              Auth.logout();
+            } catch (err) {
+              logError("btnLogout:handler", err);
+            }
+          });
+        }
+      } else {
+        // Página de login: limpiar estado previo
+        Auth.hardResetOnLogin();
       }
-    } else {
-      // Página de login: limpiar estado previo
-      Auth.hardResetOnLogin();
+    } catch (err) {
+      logError("DOMContentLoaded:init", err);
     }
   });
 })();
