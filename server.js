@@ -10,7 +10,7 @@ app.use(cors());
 app.use(bodyParser.json());
 
 const auth = new google.auth.GoogleAuth({
-  keyFile: path.join(__dirname, 'evento-notarios-credentials.json'),
+  keyFile: process.env.GOOGLE_APPLICATION_CREDENTIALS || path.join(__dirname, 'evento-notarios-credentials.json'),
   scopes: ['https://www.googleapis.com/auth/spreadsheets'],
 });
 
