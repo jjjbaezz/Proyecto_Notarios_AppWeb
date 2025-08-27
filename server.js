@@ -142,14 +142,12 @@ app.post('/agregar', async (req, res) => {
   }
 });
 
-// …
+// --- Servir PDF.js para visor integrado ---
 app.use('/pdfjs', express.static(
   path.join(__dirname, 'node_modules', 'pdfjs-dist'),
   { maxAge: '7d', immutable: true }
 ));
 
-
-// Siempre inline para el visor PDF.js
 app.get('/pdf-inline/:fileId', async (req, res) => {
   const rid = req.id;
   try {
@@ -201,39 +199,6 @@ app.get('/pdf-inline/:fileId', async (req, res) => {
   }
 });
 
-// --- Mostrar SIEMPRE inline (para usar con el visor PDF.js) ---
-app.get('/drive-file/:fileId', async (req, res) => {
-  const rid = req.id;
-  try {
-    const fileId = req.params.fileId;
-
-    const meta = await getFileMetadata(fileId);
-    const name = (meta && meta.name) || 'documento.pdf';
-
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${String(name).replace(/"/g, '')}"`);
-    res.setHeader('Cache-Control', 'private, max-age=300');
-    res.setHeader('Accept-Ranges', 'bytes');
-
-    // Stream desde Drive (tu helper actual)
-    const streamOrBuffer = await downloadFile(fileId, { asStream: true });
-
-    if (streamOrBuffer && typeof streamOrBuffer.pipe === 'function') {
-      console.log(`[PDF ${rid}] streaming inline -> ${name}`);
-      streamOrBuffer.on('error', (e) => {
-        console.error(`[PDF ${rid}][STREAM ERROR]`, e);
-        if (!res.headersSent) res.status(500).end('Error transmitiendo PDF');
-      });
-      return streamOrBuffer.pipe(res);
-    }
-
-    console.log(`[PDF ${rid}] buffer inline -> ${name} size=${streamOrBuffer?.length || 0}`);
-    return res.end(streamOrBuffer);
-  } catch (error) {
-    console.error(`[PDF ${rid}][ERROR]`, error);
-    return res.status(500).send('No se pudo abrir el PDF');
-  }
-});
 
 // --- Consultar participante por documento ---
 app.post('/consultar-documento', async (req, res) => {
