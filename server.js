@@ -142,22 +142,34 @@ app.post('/agregar', async (req, res) => {
   }
 });
 
+// --- Servir archivos estáticos ---
+app.use('/pdfjs', express.static(path.join(__dirname, 'public/pdfjs')));
 
-// Endpoint para servir archivos privados de Google Drive
-app.get('/drive-file/:fileId', async (req, res) => {
+// importa la nueva función downloadStream y la metadata con size
+const { downloadStream, getFileMetadata } = require('./assets/js/drive');
+
+app.get('/pdf/:fileId', async (req, res) => {
   try {
-    const fileId = req.params.fileId;
-    console.log(`[DRIVE] Solicitud de archivo con fileId: ${fileId}`);
-    const metadata = await getFileMetadata(fileId);
-    console.log(`[DRIVE] Metadata obtenida:`, metadata);
-    const fileBuffer = await downloadFile(fileId);
-    console.log(`[DRIVE] Archivo descargado correctamente (${metadata.mimeType}, ${metadata.name})`);
-    res.setHeader('Content-Type', metadata.mimeType);
-    res.setHeader('Content-Disposition', `inline; filename="${metadata.name}"`);
-    res.send(fileBuffer);
-  } catch (error) {
-    console.error('[DRIVE][ERROR] No se pudo descargar el archivo:', error);
-    res.status(500).send('No se pudo descargar el archivo');
+    const { fileId } = req.params;
+    const meta = await getFileMetadata(fileId); // incluye: id, name, mimeType, size
+    const name = (meta.name || 'documento.pdf').replace(/"/g, '');
+    const isPdf = meta.mimeType === 'application/pdf';
+    const mime = isPdf ? 'application/pdf' : 'application/octet-stream';
+
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Content-Disposition', `inline; filename="${name.endsWith('.pdf') ? name : name + '.pdf'}"`);
+    if (meta.size) res.setHeader('Content-Length', meta.size);
+    res.setHeader('Cache-Control', 'public, max-age=600');
+
+    const stream = await downloadStream(fileId);
+    stream.on('error', (err) => {
+      console.error('[PDF stream error]', err);
+      if (!res.headersSent) res.status(500).end('Error leyendo el archivo.');
+    });
+    stream.pipe(res);
+  } catch (e) {
+    console.error('[PDF route error]', e);
+    res.status(500).json({ error: 'No se pudo abrir el PDF.' });
   }
 });
 

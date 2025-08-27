@@ -150,9 +150,12 @@ function getValueByColumn(obj, colName) {
       const fileId = getFileIdFromDriveLink(driveLink);
       if (fileId) {
         try {
-          const url = `${CONFIG.API_BASE}/drive-file/${fileId}`;
-          const iframe = document.getElementById('cedula-pdf');
-          if (iframe) iframe.src = url;
+         // datosPersona.js (donde ya obtienes fileId)
+const viewerUrl = `${CONFIG.API_BASE}/pdfjs/web/viewer.html?file=${encodeURIComponent(CONFIG.API_BASE + '/pdf/' + fileId)}`;
+const iframe = document.getElementById('cedula-pdf');
+if (iframe) iframe.src = viewerUrl;
+
+
         } catch (e) { _logErr('set iframe src', e, { fileId }); }
   
         try { localStorage.setItem('cedulaFileId', fileId); }
