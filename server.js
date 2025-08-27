@@ -1,6 +1,6 @@
 // server.js
 const express = require('express');
-const { downloadFile, getFileMetadata } = require('./assets/js/drive');
+const { downloadFile, downloadStream, getFileMetadata } = require('./assets/js/drive');
 const { google } = require('googleapis');
 const cors = require('cors');
 const path = require('path');
@@ -144,9 +144,6 @@ app.post('/agregar', async (req, res) => {
 
 // --- Servir archivos estáticos ---
 app.use('/pdfjs', express.static(path.join(__dirname, 'public/pdfjs')));
-
-// importa la nueva función downloadStream y la metadata con size
-const { downloadStream, getFileMetadata } = require('./assets/js/drive');
 
 app.get('/pdf/:fileId', async (req, res) => {
   try {
