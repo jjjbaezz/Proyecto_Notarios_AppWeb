@@ -1,9 +1,10 @@
+// assets/js/login.js
 (() => {
-  const USR_B64 = "Q29sZWdpb05vdGFyaW9z"; 
-  const PWD_B64 = "Q29sZWdpb05vdGFyaW9zMTIz";
-  const REDIRECT_OK = "content/select.html";
-  const AUTH_KEY = "_auth";
+  // Credenciales ofuscadas (base64)
+  const USR_B64 = "Q29sZWdpb05vdGFyaW9z";       // "ColegioNotarios"
+  const PWD_B64 = "Q29sZWdpb05vdGFyaW9zMTIz";   // "ColegioNotarios123"
 
+  // Helpers
   const decode = (str) => atob(str);
 
   const hash = (str) => {
@@ -24,14 +25,6 @@
     setTimeout(() => (box.style.display = "none"), 3000);
   };
 
-  const setAuth = () => {
-    try {
-      sessionStorage.setItem(AUTH_KEY, btoa(String(Date.now())));
-    } catch (e) {
-      // Si el usuario bloquea storage, al menos seguimos.
-    }
-  };
-
   const initLogin = () => {
     const form = document.getElementById("login-form");
     const usuarioEl = document.getElementById("usuario");
@@ -48,17 +41,22 @@
       const usuarioValido = decode(USR_B64);
       const contrasenaValida = decode(PWD_B64);
 
-      const okCreds =
-        usuario === usuarioValido && contrasena === contrasenaValida;
-      const okHash = hash(usuario) === hash(usuarioValido); 
+      const okCreds = usuario === usuarioValido && contrasena === contrasenaValida;
+      const okHash  = hash(usuario) === hash(usuarioValido); // chequeo tonto adicional
 
       if (okCreds && okHash) {
-        if (window.Auth && typeof window.Auth.establish === "function") {
-          window.Auth.establish();
+        // >>> Cambio clave: delegar todo a Auth.login() <<<
+        if (window.Auth && typeof window.Auth.login === "function") {
+          window.Auth.login(); // setea flag + token + notifica y redirige al HOME_URL
+          return; // no continuar (evita redirects dobles)
         } else {
-          sessionStorage.setItem("_auth", btoa(String(Date.now())));
+          // Fallback ultra-básico si por alguna razón no cargó auth.js
+          localStorage.setItem("auth_ok", "1");
+          localStorage.setItem("auth_token", btoa(String(Date.now())));
+          // redirección por defecto al dashboard
+          window.location.replace("content/select.html");
+          return;
         }
-        window.location.href = REDIRECT_OK;
       } else {
         showError("Usuario o contraseña incorrectos");
         usuarioEl.value = "";
@@ -68,6 +66,7 @@
     });
   };
 
+  // (Opcional) Detección de devtools abiertos
   const watchDevtools = () => {
     const threshold = 160;
     let open = false;
@@ -80,15 +79,13 @@
       if (suspicious && !open) {
         open = true;
         console.clear();
-        console.log(
-          "%cAcceso no autorizado detectado",
-          "color:red; font-size:20px;"
-        );
+        console.log("%cAcceso no autorizado detectado", "color:red; font-size:20px;");
       } else if (!suspicious) {
         open = false;
       }
     }, 500);
 
+    // Para "limpiar" la consola periódicamente
     setInterval(() => console.clear(), 2000);
   };
 

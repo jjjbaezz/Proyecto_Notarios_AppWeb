@@ -1,175 +1,238 @@
 function getValueByColumn(obj, colName) {
     function normalize(str) {
-        return String(str)
-            .replace(/\s+/g, '')
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
+      return String(str)
+        .replace(/\s+/g, '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
     }
     const target = normalize(colName);
     for (const key in obj) {
-        if (normalize(key) === target) {
-            return obj[key];
-        }
+      if (normalize(key) === target) return obj[key];
     }
     return '';
-}
-
-function formatGoogleDate(str) {
+  }
+  
+  function formatGoogleDate(str) {
     const match = str && str.match(/Date\((\d+),(\d+),(\d+)\)/);
     if (match) {
-        const day = match[3].padStart(2, '0');
-        const month = (parseInt(match[2], 10) + 1).toString().padStart(2, '0');
-        const year = match[1].slice(-2);
-        return `${day}/${month}/${year}`;
+      const day = match[3].padStart(2, '0');
+      const month = (parseInt(match[2], 10) + 1).toString().padStart(2, '0');
+      const year = match[1].slice(-2);
+      return `${day}/${month}/${year}`;
     }
     return str || '';
-}
-
-/* ===== Navegación: Volver ===== */
-function _resolveDir() {
-    const p = window.location.pathname;
-    return p.slice(0, p.lastIndexOf('/') + 1); // carpeta actual con '/'
-}
-function _goTo(fileName) {
-    window.location.href = _resolveDir() + fileName;
-}
-function handleBackNavigation() {
-    // 1) query param ?from=
-    const params = new URLSearchParams(window.location.search);
-    const from = (params.get('from') || '').toLowerCase();
-    if (from === 'scanner') return _goTo('scanner.html');
-    if (from === 'cedula')  return _goTo('cedula.html');
-
-    // 2) referrer (mismo origen y páginas esperadas)
-    const ref = document.referrer;
+  }
+  
+  // --- Utilidades de error locales ---
+  const _normErr = (e) => (e instanceof Error ? e : new Error(String(e)));
+  const _logErr = (scope, e, extra = {}) => {
+    try { console.error(`[datosPersona] ${scope}:`, _normErr(e), extra); } catch {}
+  };
+  
+  // ===== Navegación: Volver =====
+  function _resolveDir() {
     try {
-        if (ref) {
-            const refURL = new URL(ref);
-            if (refURL.origin === window.location.origin) {
-                const path = refURL.pathname.toLowerCase();
-                if (path.endsWith('/scanner.html') || path.endsWith('/cedula.html')) {
-                    window.location.href = ref;
-                    return;
-                }
+      const p = window.location.pathname;
+      return p.slice(0, p.lastIndexOf('/') + 1);
+    } catch (e) {
+      _logErr('_resolveDir', e);
+      return './';
+    }
+  }
+  function _goTo(fileName) {
+    try { window.location.href = _resolveDir() + fileName; }
+    catch (e) { _logErr('_goTo', e, { fileName }); }
+  }
+  
+  function handleBackNavigation() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const from = (params.get('from') || '').toLowerCase();
+      if (from === 'scanner') return _goTo('scanner.html');
+      if (from === 'cedula')  return _goTo('cedula.html');
+  
+      const ref = document.referrer;
+      if (ref) {
+        try {
+          const refURL = new URL(ref);
+          if (refURL.origin === window.location.origin) {
+            const path = refURL.pathname.toLowerCase();
+            if (path.endsWith('/scanner.html') || path.endsWith('/cedula.html')) {
+              window.location.href = ref;
+              return;
             }
+          }
+        } catch (err) {
+          _logErr('handleBackNavigation:parseRef', err, { ref });
         }
-    } catch (_) { /* ignorar parse errors */ }
-
-    // 3) historial
-    if (window.history.length > 1) {
+      }
+  
+      if (window.history.length > 1) {
         window.history.back();
         return;
+      }
+  
+      _goTo('select.html');
+    } catch (e) {
+      _logErr('handleBackNavigation', e);
+      _goTo('select.html');
     }
-
-    // 4) fallback
-    _goTo('select.html');
-}
-
-window.addEventListener('DOMContentLoaded', function() {
-    const datos = localStorage.getItem('datosPersona');
-    if (!datos) return;
-    const persona = JSON.parse(datos);
-
-    // Mapeo de campos del Google Sheet a los IDs de datosPersona.html
-    const nombreEl = document.getElementById('nombre-participante');
-    if (nombreEl) {
-        nombreEl.textContent =
+  }
+  
+  window.addEventListener('DOMContentLoaded', function () {
+    try {
+      let datos = null;
+      try { datos = localStorage.getItem('datosPersona'); }
+      catch (e) { _logErr('DOMContentLoaded:getItem(datosPersona)', e); }
+  
+      if (!datos) return;
+  
+      let persona = null;
+      try { persona = JSON.parse(datos); }
+      catch (e) { _logErr('DOMContentLoaded:JSON.parse(datosPersona)', e); return; }
+  
+      const nombreEl = document.getElementById('nombre-participante');
+      if (nombreEl) {
+        try {
+          nombreEl.textContent =
             getValueByColumn(persona, "Nombre Huésped/Guest's name") ||
             getValueByColumn(persona, "Nombre") || '';
+        } catch (e) { _logErr('set nombre-participante', e); }
+      }
+  
+      const ocupEl = document.getElementById('Ocupación/Occupancy');
+      if (ocupEl) {
+        try {
+          ocupEl.textContent =
+            getValueByColumn(persona, "Ocupación/Occupancy") ||
+            getValueByColumn(persona, "Ocupación") || '';
+        } catch (e) { _logErr('set Ocupación/Occupancy', e); }
+      }
+  
+      const nochesEl = document.getElementById('Noches/Nights');
+      if (nochesEl) {
+        try {
+          nochesEl.textContent =
+            getValueByColumn(persona, "Noches/Nights") ||
+            getValueByColumn(persona, "Noches") || '';
+        } catch (e) { _logErr('set Noches/Nights', e); }
+      }
+  
+      const catEl = document.getElementById('Categoría de habitación/RoomType');
+      if (catEl) {
+        try {
+          catEl.textContent =
+            getValueByColumn(persona, "Categoría de habitación/RoomType") ||
+            getValueByColumn(persona, "Categoría de habitación") || '';
+        } catch (e) { _logErr('set RoomType', e); }
+      }
+  
+      let cedula = '';
+      try { cedula = getValueByColumn(persona, 'Cedula'); }
+      catch (e) { _logErr('get Cedula', e); }
+      try {
+        const cedulaInput = document.getElementById('cedulaInput');
+        if (cedulaInput) cedulaInput.value = cedula;
+      } catch (e) { _logErr('set cedulaInput', e); }
+  
+      let driveLink = '';
+      try { driveLink = getValueByColumn(persona, 'ADJUNTO CEDULAS O PASAPORTE'); }
+      catch (e) { _logErr('get driveLink', e); }
+  
+      function getFileIdFromDriveLink(link) {
+        try {
+          const match = link ? link.match(/\/d\/([a-zA-Z0-9_-]+)/) : null;
+          return match ? match[1] : null;
+        } catch (e) { _logErr('getFileIdFromDriveLink', e, { link }); return null; }
+      }
+  
+      const fileId = getFileIdFromDriveLink(driveLink);
+      if (fileId) {
+        try {
+          const url = `http://localhost:3000/drive-file/${fileId}`;
+          const iframe = document.getElementById('cedula-pdf');
+          if (iframe) iframe.src = url;
+        } catch (e) { _logErr('set iframe src', e, { fileId }); }
+  
+        try { localStorage.setItem('cedulaFileId', fileId); }
+        catch (e) { _logErr('setItem(cedulaFileId)', e, { fileId }); }
+      }
+  
+      const backLink = document.querySelector('header .btnVolver[href]');
+      if (backLink) {
+        try {
+          backLink.addEventListener('click', function (e) {
+            try { e.preventDefault(); handleBackNavigation(); }
+            catch (err) { _logErr('btnVolver:handler', err); }
+          }, { passive: false });
+        } catch (e) { _logErr('btnVolver:addEventListener', e); }
+      }
+    } catch (e) {
+      _logErr('DOMContentLoaded:root', e);
     }
-
-    const ocupEl = document.getElementById('Ocupación/Occupancy');
-    if (ocupEl) {
-        ocupEl.textContent =
-            getValueByColumn(persona, "Ocupación/Occupancy") || '';
-    }
-
-    const nochesEl = document.getElementById('Noches/Nights');
-    if (nochesEl) {
-        nochesEl.textContent =
-            getValueByColumn(persona, "Noches/Nights") || '';
-    }
-
-    const catEl = document.getElementById('Categoría de habitación/RoomType');
-    if (catEl) {
-        catEl.textContent =
-            getValueByColumn(persona, "Categoría de habitación/RoomType") || '';
-    }
-
-    var cedula = getValueByColumn(persona, 'Cedula');
-    var cedulaInput = document.getElementById('cedulaInput');
-    if (cedulaInput) cedulaInput.value = cedula;
-
-    const driveLink = getValueByColumn(persona, 'ADJUNTO CEDULAS O PASAPORTE');
-
-    // Extraer el fileId del link
-    function getFileIdFromDriveLink(link) {
-        const match = link ? link.match(/\/d\/([a-zA-Z0-9_-]+)/) : null;
-        return match ? match[1] : null;
-    }
-    const fileId = getFileIdFromDriveLink(driveLink);
-    if (fileId) {
-        const url = `http://localhost:3000/drive-file/${fileId}`;
-        const iframe = document.getElementById('cedula-pdf');
-        if (iframe) iframe.src = url;
-        localStorage.setItem('cedulaFileId', fileId);
-    }
-
-    // ====== Botón Volver: anchor con href dentro del header (no el logout) ======
-    const backLink = document.querySelector('header .btnVolver[href]');
-    if (backLink) {
-        backLink.addEventListener('click', function (e) {
-            e.preventDefault();
-            handleBackNavigation();
-        });
-    }
-});
-
-document.getElementById('btnLimpiar').addEventListener('click', function () {
- 
-    ['transporte', 'conferencia', 'panel'].forEach(target => {
-        const selectedText = document.getElementById(target + '-selected');
-        if (selectedText) {
-            selectedText.textContent = 'Selecciona ' + target;
-            selectedText.style.color = '';
-            selectedText.style.fontWeight = '';
+  });
+  
+  (function initBtnLimpiar() {
+    try {
+      const btnLimpiar = document.getElementById('btnLimpiar');
+      if (!btnLimpiar) return;
+      btnLimpiar.addEventListener('click', function () {
+        try {
+          ['transporte', 'conferencia', 'panel'].forEach(target => {
+            try {
+              const selectedText = document.getElementById(target + '-selected');
+              if (selectedText) {
+                selectedText.textContent = 'Selecciona ' + target;
+                selectedText.style.color = '';
+                selectedText.style.fontWeight = '';
+              }
+              const hiddenInput = document.getElementById(target + '-input');
+              if (hiddenInput) hiddenInput.value = '';
+              const trigger = document.querySelector(`[data-modal="${target}-modal"]`);
+              if (trigger) {
+                trigger.classList.remove('capacitacion-seleccionada');
+                trigger.style.borderColor = '#e0e0e0';
+                trigger.style.backgroundColor = '#fff';
+                trigger.style.color = '#333';
+              }
+            } catch (err) {
+              _logErr('btnLimpiar:loopTarget', err, { target });
+            }
+          });
+  
+          window.capacitacionesSeleccionadas = [];
+  
+          const capSelectedText = document.getElementById('capacitacion-selected');
+          if (capSelectedText) {
+            capSelectedText.textContent = 'Selecciona capacitación';
+            capSelectedText.style.color = '';
+            capSelectedText.style.fontWeight = '';
+          }
+  
+          const capHiddenInput = document.getElementById('capacitacion-input');
+          if (capHiddenInput) capHiddenInput.value = '';
+  
+          document
+            .querySelectorAll('.option-btn[data-target="capacitacion"]')
+            .forEach(btn => {
+              try { btn.classList.remove('selected'); }
+              catch (err) { _logErr('btnLimpiar:removeSelected', err); }
+            });
+  
+          const capTrigger = document.querySelector('[data-modal="capacitacion-modal"]');
+          if (capTrigger) {
+            capTrigger.classList.remove('capacitacion-seleccionada');
+            capTrigger.style.borderColor = '#e0e0e0';
+            capTrigger.style.backgroundColor = '#fff';
+            capTrigger.style.color = '#333';
+          }
+        } catch (err) {
+          _logErr('btnLimpiar:handler', err);
         }
-        const hiddenInput = document.getElementById(target + '-input');
-        if (hiddenInput) hiddenInput.value = '';
-        const trigger = document.querySelector(`[data-modal="${target}-modal"]`);
-        if (trigger) {
-            trigger.classList.remove('capacitacion-seleccionada');
-            trigger.style.borderColor = '#e0e0e0';
-            trigger.style.backgroundColor = '#fff';
-            trigger.style.color = '#333';
-        }
-    });
-
-       // Limpiar variable global
-    window.capacitacionesSeleccionadas = [];
-
-    // Limpiar resumen
-    const capSelectedText = document.getElementById('capacitacion-selected');
-    if (capSelectedText) {
-        capSelectedText.textContent = 'Selecciona capacitación';
-        capSelectedText.style.color = '';
-        capSelectedText.style.fontWeight = '';
+      });
+    } catch (e) {
+      _logErr('initBtnLimpiar', e);
     }
-
-    // Limpiar input hidden
-    const capHiddenInput = document.getElementById('capacitacion-input');
-    if (capHiddenInput) capHiddenInput.value = '';
-
-    // Quitar selección visual de los botones
-    document.querySelectorAll('.option-btn[data-target="capacitacion"]').forEach(btn => btn.classList.remove('selected'));
-
-    // Quitar clase de resumen
-    const capTrigger = document.querySelector('[data-modal="capacitacion-modal"]');
-    if (capTrigger) {
-        capTrigger.classList.remove('capacitacion-seleccionada');
-        capTrigger.style.borderColor = '#e0e0e0';
-        capTrigger.style.backgroundColor = '#fff';
-        capTrigger.style.color = '#333';
-    }
-});
+  })();
+  
