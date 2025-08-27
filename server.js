@@ -157,14 +157,13 @@ app.get('/drive-file/:fileId', async (req, res) => {
     const name = (meta && meta.name) || 'archivo.pdf';
     const mimeOriginal = (meta && meta.mimeType) || 'application/octet-stream';
     const isPdf = mimeOriginal === 'application/pdf';
-    const disposition = (forceDownload || (isMobile && isPdf)) ? 'attachment' : 'inline';
+    const disposition = 'inline';
 
     // Forzamos application/pdf si sabemos que es PDF para mejor compatibilidad
     const mime = isPdf ? 'application/pdf' : mimeOriginal;
 
     res.setHeader('Content-Type', mime);
     res.setHeader('Content-Disposition', `${disposition}; filename="${name.replace(/"/g, '')}"`);
-    res.setHeader('Cache-Control', 'private, max-age=60');
     res.setHeader('Accept-Ranges', 'bytes');
 
     // Intento de streaming si tu helper lo soporta
