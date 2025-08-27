@@ -26,7 +26,7 @@ document.getElementById('btnEnviar').addEventListener('click', async function ()
     }
 
     const endpoint = `${CONFIG.API_BASE}/agregar`;
-
+    console.log(datosEnviar);
     const res = await fetch(endpoint, {
         method: 'POST',
         body: JSON.stringify(datosEnviar),
