@@ -142,60 +142,22 @@ app.post('/agregar', async (req, res) => {
   }
 });
 
-// --- Servir PDF.js para visor integrado ---
-app.use('/pdfjs', express.static(
-  path.join(__dirname, 'node_modules', 'pdfjs-dist'),
-  { maxAge: '7d', immutable: true }
-));
 
-app.get('/pdf-inline/:fileId', async (req, res) => {
-  const rid = req.id;
+// Endpoint para servir archivos privados de Google Drive
+app.get('/drive-file/:fileId', async (req, res) => {
   try {
-    const { fileId } = req.params;
-
-    // Metadatos para nombre y validaciones mínimas
-    let name = 'documento.pdf';
-    try {
-      const meta = await getFileMetadata(fileId);
-      name = meta?.name || name;
-    } catch (e) {
-      console.warn(`[PDF META ${rid}] no se pudo obtener nombre:`, e?.message || e);
-    }
-
-    // Cabeceras para visualizar dentro del navegador/visor
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${String(name).replace(/"/g, '')}"`);
-    res.setHeader('Accept-Ranges', 'bytes');
-    res.setHeader('Cache-Control', 'private, max-age=300');
-
-    // Soporte de Range para experiencia fluida en PDF.js
-    const range = req.headers.range;
-    const { stream, headers, status } = await downloadFile(fileId, { asStream: true, range });
-
-    // Propaga cabeceras importantes (cuando Drive responde 206)
-    if (headers) {
-      const map = {
-        'accept-ranges': 'Accept-Ranges',
-        'content-range': 'Content-Range',
-        'content-length': 'Content-Length',
-        'last-modified': 'Last-Modified',
-        etag: 'ETag',
-      };
-      Object.entries(map).forEach(([src, dst]) => {
-        if (headers[src]) res.setHeader(dst, headers[src]);
-      });
-      if (status === 206) res.status(206);
-    }
-
-    stream.on('error', (e) => {
-      console.error(`[PDF STREAM ${rid}]`, e);
-      if (!res.headersSent) res.status(500).end('Error transmitiendo PDF');
-    });
-
-    return stream.pipe(res);
+    const fileId = req.params.fileId;
+    console.log(`[DRIVE] Solicitud de archivo con fileId: ${fileId}`);
+    const metadata = await getFileMetadata(fileId);
+    console.log(`[DRIVE] Metadata obtenida:`, metadata);
+    const fileBuffer = await downloadFile(fileId);
+    console.log(`[DRIVE] Archivo descargado correctamente (${metadata.mimeType}, ${metadata.name})`);
+    res.setHeader('Content-Type', metadata.mimeType);
+    res.setHeader('Content-Disposition', `inline; filename="${metadata.name}"`);
+    res.send(fileBuffer);
   } catch (error) {
-    console.error(`[PDF INLINE ${rid}][ERROR]`, error);
-    return res.status(500).send('No se pudo abrir el PDF');
+    console.error('[DRIVE][ERROR] No se pudo descargar el archivo:', error);
+    res.status(500).send('No se pudo descargar el archivo');
   }
 });
 
