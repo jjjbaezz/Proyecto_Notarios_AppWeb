@@ -22,6 +22,7 @@
     "body-parser": "^2.2.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "googleapis": "^156.0.0"
+    "googleapis": "^156.0.0",
+    "pdfjs-dist": "^5.4.54"
   }
 }

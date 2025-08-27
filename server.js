@@ -142,48 +142,97 @@ app.post('/agregar', async (req, res) => {
   }
 });
 
-// --- Descargar / abrir archivo de Drive con compatibilidad móvil ---
+const path = require('path');
+// …
+app.use('/pdfjs', express.static(
+  path.join(__dirname, 'node_modules', 'pdfjs-dist'),
+  { maxAge: '7d', immutable: true }
+));
+
+
+// Siempre inline para el visor PDF.js
+app.get('/pdf-inline/:fileId', async (req, res) => {
+  const rid = req.id;
+  try {
+    const { fileId } = req.params;
+
+    // Metadatos para nombre y validaciones mínimas
+    let name = 'documento.pdf';
+    try {
+      const meta = await getFileMetadata(fileId);
+      name = meta?.name || name;
+    } catch (e) {
+      console.warn(`[PDF META ${rid}] no se pudo obtener nombre:`, e?.message || e);
+    }
+
+    // Cabeceras para visualizar dentro del navegador/visor
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${String(name).replace(/"/g, '')}"`);
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Cache-Control', 'private, max-age=300');
+
+    // Soporte de Range para experiencia fluida en PDF.js
+    const range = req.headers.range;
+    const { stream, headers, status } = await downloadFile(fileId, { asStream: true, range });
+
+    // Propaga cabeceras importantes (cuando Drive responde 206)
+    if (headers) {
+      const map = {
+        'accept-ranges': 'Accept-Ranges',
+        'content-range': 'Content-Range',
+        'content-length': 'Content-Length',
+        'last-modified': 'Last-Modified',
+        etag: 'ETag',
+      };
+      Object.entries(map).forEach(([src, dst]) => {
+        if (headers[src]) res.setHeader(dst, headers[src]);
+      });
+      if (status === 206) res.status(206);
+    }
+
+    stream.on('error', (e) => {
+      console.error(`[PDF STREAM ${rid}]`, e);
+      if (!res.headersSent) res.status(500).end('Error transmitiendo PDF');
+    });
+
+    return stream.pipe(res);
+  } catch (error) {
+    console.error(`[PDF INLINE ${rid}][ERROR]`, error);
+    return res.status(500).send('No se pudo abrir el PDF');
+  }
+});
+
+// --- Mostrar SIEMPRE inline (para usar con el visor PDF.js) ---
 app.get('/drive-file/:fileId', async (req, res) => {
   const rid = req.id;
   try {
     const fileId = req.params.fileId;
-    const ua = String(req.headers['user-agent'] || '');
-    const forceDownload = req.query.download === '1';
-    const isMobile = /(iphone|ipad|ipod|android)/i.test(ua);
-
-    console.log(`[DRIVE ${rid}] fileId=${fileId} ua="${ua}" forceDownload=${forceDownload} isMobile=${isMobile}`);
 
     const meta = await getFileMetadata(fileId);
-    const name = (meta && meta.name) || 'archivo.pdf';
-    const mimeOriginal = (meta && meta.mimeType) || 'application/octet-stream';
-    const isPdf = mimeOriginal === 'application/pdf';
-    const disposition = 'inline';
+    const name = (meta && meta.name) || 'documento.pdf';
 
-    // Forzamos application/pdf si sabemos que es PDF para mejor compatibilidad
-    const mime = isPdf ? 'application/pdf' : mimeOriginal;
-
-    res.setHeader('Content-Type', mime);
-    res.setHeader('Content-Disposition', `${disposition}; filename="${name.replace(/"/g, '')}"`);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${String(name).replace(/"/g, '')}"`);
+    res.setHeader('Cache-Control', 'private, max-age=300');
     res.setHeader('Accept-Ranges', 'bytes');
 
-    // Intento de streaming si tu helper lo soporta
-    const maybeStream = await downloadFile(fileId, { asStream: true }); 
-    if (maybeStream && typeof maybeStream.pipe === 'function') {
-      console.log(`[DRIVE ${rid}] streaming -> ${name} (${mime}) disp=${disposition}`);
-      maybeStream.on('error', (e) => {
-        console.error(`[DRIVE ${rid}][STREAM ERROR]`, e);
-        if (!res.headersSent) res.status(500).end('No se pudo descargar el archivo');
+    // Stream desde Drive (tu helper actual)
+    const streamOrBuffer = await downloadFile(fileId, { asStream: true });
+
+    if (streamOrBuffer && typeof streamOrBuffer.pipe === 'function') {
+      console.log(`[PDF ${rid}] streaming inline -> ${name}`);
+      streamOrBuffer.on('error', (e) => {
+        console.error(`[PDF ${rid}][STREAM ERROR]`, e);
+        if (!res.headersSent) res.status(500).end('Error transmitiendo PDF');
       });
-      return maybeStream.pipe(res);
+      return streamOrBuffer.pipe(res);
     }
 
-
-    const fileBuffer = maybeStream || await downloadFile(fileId);
-    console.log(`[DRIVE ${rid}] buffer -> ${name} (${mime}) disp=${disposition} size=${fileBuffer?.length || 0}`);
-    return res.end(fileBuffer);
+    console.log(`[PDF ${rid}] buffer inline -> ${name} size=${streamOrBuffer?.length || 0}`);
+    return res.end(streamOrBuffer);
   } catch (error) {
-    console.error(`[DRIVE ${rid}][ERROR]`, error);
-    return res.status(500).send('No se pudo descargar el archivo');
+    console.error(`[PDF ${rid}][ERROR]`, error);
+    return res.status(500).send('No se pudo abrir el PDF');
   }
 });
 
