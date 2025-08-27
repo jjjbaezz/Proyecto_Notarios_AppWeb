@@ -142,7 +142,6 @@ app.post('/agregar', async (req, res) => {
   }
 });
 
-const path = require('path');
 // …
 app.use('/pdfjs', express.static(
   path.join(__dirname, 'node_modules', 'pdfjs-dist'),
