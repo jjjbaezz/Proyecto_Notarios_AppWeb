@@ -2,16 +2,16 @@
 (() => {
   // ===== Constantes de sesión y storage =====
   const KEYS = {
-    FLAG: "auth_ok",               // "1" => logueado
-    TOKEN: "auth_token",           // base64 "ts|nonce" para TTL
-    LOCK: "auth_redirect_lock",    // evita bucles de redirección
-    SYNC_LOGIN: "auth_sync_login", // broadcast via storage
+    FLAG: "auth_ok",               
+    TOKEN: "auth_token",           
+    LOCK: "auth_redirect_lock",   
+    SYNC_LOGIN: "auth_sync_login", 
     SYNC_LOGOUT: "auth_sync_logout"
   };
 
-  const SESSION_TTL_MS  = 1000 * 60 * 60; // 1h
-  const IDLE_TIMEOUT_MS = 1000 * 60 * 30; // 30 min
-  const LOCK_TTL_MS     = 3000;           // 3s
+  const SESSION_TTL_MS  = 1000 * 60 * 60; 
+  const IDLE_TIMEOUT_MS = 1000 * 60 * 30; 
+  const LOCK_TTL_MS     = 3000;           
 
   // ===== Utilidades de error (no invasivas) =====
   const normalizeError = (err) => {
@@ -75,7 +75,6 @@
   try { bc = new BroadcastChannel("auth_channel"); }
   catch (e) { logError("BroadcastChannel:init", e); }
 
-  // ===== API Pública =====
   const Auth = {
     login() {
       ls.set(KEYS.FLAG, "1");
@@ -168,10 +167,6 @@
         ls.del(KEYS.TOKEN);
         clearLock();
         if (!isLoginPage()) location.replace(LOGIN_URL);
-      }
-      if (e.key === KEYS.SYNC_LOGIN) {
-        // Si se desea, en la página de login se puede redirigir al home.
-        // if (isLoginPage()) location.replace(HOME_URL);
       }
     } catch (err) {
       logError("storage:event", err, { key: e?.key });

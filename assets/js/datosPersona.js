@@ -106,7 +106,7 @@ function getValueByColumn(obj, colName) {
         try {
           ocupEl.textContent =
             getValueByColumn(persona, "Ocupación/Occupancy") ||
-            getValueByColumn(persona, "Ocupación/Occupancy") || '';
+            getValueByColumn(persona, "Ocupación") || '';
         } catch (e) { _logErr('set Ocupación/Occupancy', e); }
       }
   
@@ -115,7 +115,7 @@ function getValueByColumn(obj, colName) {
         try {
           nochesEl.textContent =
             getValueByColumn(persona, "Noches/Nights") ||
-            getValueByColumn(persona, "Noches/Nights") || '';
+            getValueByColumn(persona, "Noches") || '';
         } catch (e) { _logErr('set Noches/Nights', e); }
       }
   
@@ -124,7 +124,7 @@ function getValueByColumn(obj, colName) {
         try {
           catEl.textContent =
             getValueByColumn(persona, "Categoría de habitación/RoomType") ||
-            getValueByColumn(persona, "Categoría de habitación/RoomType") || '';
+            getValueByColumn(persona, "Categoría de habitación") || '';
         } catch (e) { _logErr('set RoomType', e); }
       }
   
