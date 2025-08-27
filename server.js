@@ -10,7 +10,7 @@ const app = express();
 // --- Config ---
 const PORT = process.env.PORT || 3000;
 const SPREADSHEET_ID = process.env.SPREADSHEET_ID || '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*'; 
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
 
 // --- CORS---
 app.use(cors({ origin: ALLOWED_ORIGIN }));
@@ -97,13 +97,13 @@ app.post('/agregar', async (req, res) => {
     const startCol = columnLetter(firstColIndex);
     const endCol = columnLetter(lastColIndex);
     if (!startCol || !endCol) return res.status(500).json({ result: 'ERROR', error: 'Error calculando rango de actualización' });
+    const filaActual = rows[rowIndex - 4]; 
 
-    // Ordenar valores según el índice real de cada columna
     const valuesByIndex = {};
-    valuesByIndex[colTransporte] = transporte ?? '';
-    valuesByIndex[colCapacitacion] = capacitacion ?? '';
-    valuesByIndex[colConferencia] = conferencia ?? '';
-    valuesByIndex[colPanel] = panel ?? '';
+    valuesByIndex[colTransporte] = typeof transporte !== 'undefined' ? transporte : filaActual[colTransporte] ?? '';
+    valuesByIndex[colCapacitacion] = typeof capacitacion !== 'undefined' ? capacitacion : filaActual[colCapacitacion] ?? '';
+    valuesByIndex[colConferencia] = typeof conferencia !== 'undefined' ? conferencia : filaActual[colConferencia] ?? '';
+    valuesByIndex[colPanel] = typeof panel !== 'undefined' ? panel : filaActual[colPanel] ?? '';
 
     const rowValues = [];
     for (let idx = firstColIndex; idx <= lastColIndex; idx++) {
