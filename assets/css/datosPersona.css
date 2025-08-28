@@ -427,6 +427,11 @@
     padding: 12px 18px;
     font-size: 16px;
   }
+
+  .btn-limpiar {
+    padding: 12px 28px;
+    font-size: 16px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -469,6 +474,11 @@
   }
 
   .btn-enviar {
+    padding: 10px 15px;
+    font-size: 14px;
+  }
+
+  .btn-limpiar {
     padding: 10px 15px;
     font-size: 14px;
   }

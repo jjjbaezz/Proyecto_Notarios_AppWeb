@@ -4,8 +4,9 @@
   "description": "A metel mano",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "postinstall": "mkdir -p public/pdfjs && cp -R node_modules/pdfjs-dist/web public/pdfjs/web && cp -R node_modules/pdfjs-dist/build public/pdfjs/build",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,7 @@
     "body-parser": "^2.2.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "googleapis": "^156.0.0"
+    "googleapis": "^156.0.0",
+    "pdfjs-dist": "^5.4.54"
   }
 }

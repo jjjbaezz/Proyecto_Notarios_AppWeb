@@ -1,40 +1,36 @@
+// assets/js/drive.js
 const { google } = require('googleapis');
-const path = require('path');
+const fs = require('fs');
+
+const SCOPES = ['https://www.googleapis.com/auth/drive.readonly'];
+
+// Render siempre monta el archivo en /etc/secrets/google-sa.json
+const credsPath = process.env.GOOGLE_APPLICATION_CREDENTIALS || '/etc/secrets/google-sa.json';
+console.log('[Drive] usando credenciales desde archivo:', credsPath);
+
+const raw = fs.readFileSync(credsPath, 'utf8');
+const credentials = JSON.parse(raw);
 
 const auth = new google.auth.GoogleAuth({
-  keyFile: path.join(__dirname, '../../evento-notarios-credentials.json'),
-  scopes: ['https://www.googleapis.com/auth/drive.readonly'],
+  credentials,
+  scopes: SCOPES,
 });
-
 const drive = google.drive({ version: 'v3', auth });
 
-/**
- * Descarga un archivo de Google Drive por su ID y lo retorna como buffer
- * @param {string} fileId - El ID del archivo en Google Drive
- * @returns {Promise<Buffer>} - Buffer del archivo descargado
- */
-async function downloadFile(fileId) {
-  const res = await drive.files.get({
-    fileId,
-    alt: 'media',
-  }, { responseType: 'arraybuffer' });
-  return Buffer.from(res.data);
-}
-
-/**
- * Obtiene los metadatos de un archivo de Google Drive
- * @param {string} fileId
- * @returns {Promise<Object>}
- */
 async function getFileMetadata(fileId) {
-  const res = await drive.files.get({
-    fileId,
-    fields: 'id, name, mimeType',
-  });
-  return res.data;
+  const { data } = await drive.files.get({ fileId, fields: 'id,name,mimeType,size' });
+  return data;
 }
 
-module.exports = {
-  downloadFile,
-  getFileMetadata,
-};
+async function downloadStream(fileId) {
+  const { data } = await drive.files.get({ fileId, alt: 'media' }, { responseType: 'stream' });
+  return data;
+}
+
+async function downloadFile(fileId) {
+  const { data } = await drive.files.get({ fileId, alt: 'media' }, { responseType: 'arraybuffer' });
+  return Buffer.from(data);
+}
+
+module.exports = { getFileMetadata, downloadStream, downloadFile };
+
