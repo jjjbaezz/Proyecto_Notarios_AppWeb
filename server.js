@@ -12,8 +12,23 @@ const PORT = process.env.PORT || 3000;
 const SPREADSHEET_ID = process.env.SPREADSHEET_ID || '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
 const SHEET_NAME = process.env.SHEET_NAME || 'HUESPEDES - GUEST';
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
-const sheets = google.sheets({ version: 'v4', auth: await auth.getClient() });
 
+const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS
+  ? process.env.GOOGLE_APPLICATION_CREDENTIALS
+  : path.join(__dirname, 'evento-notarios-credentials.json');
+
+const auth = new google.auth.GoogleAuth({
+  keyFile: keyPath,
+  scopes: [
+    'https://www.googleapis.com/auth/spreadsheets',
+    'https://www.googleapis.com/auth/drive.readonly',
+  ],
+});
+
+async function getSheetsClient() {
+  const client = await auth.getClient();
+  return google.sheets({ version: 'v4', auth: client });
+}
 
 app.use(cors({ origin: ALLOWED_ORIGIN }));
 app.use(express.json({ limit: '1mb' }));
@@ -22,8 +37,6 @@ app.use((_, res, next) => {
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   next();
 });
-
-
 
 app.use((req, res, next) => {
   const rid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -38,15 +51,6 @@ app.use((req, res, next) => {
   });
 
   next();
-});
-
-const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS
-  ? process.env.GOOGLE_APPLICATION_CREDENTIALS
-  : path.join(__dirname, 'evento-notarios-credentials.json');
-
-const auth = new google.auth.GoogleAuth({
-  keyFile: keyPath,
-  scopes: ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.readonly'],
 });
 
 // --- Health check ---
@@ -77,6 +81,8 @@ app.post('/agregar', async (req, res) => {
 
     console.log(`[AGREGAR ${rid}] cedula=${cedula} body=${JSON.stringify({ transporte, capacitacion, conferencia, panel })}`);
 
+    const sheets = await getSheetsClient();
+
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
       range: `${SHEET_NAME}!A3:Z3`,
@@ -87,7 +93,7 @@ app.post('/agregar', async (req, res) => {
     const colCedula       = headers.findIndex(h => normalize(h) === 'cedula');
     const colTransporte   = headers.findIndex(h => normalize(h) === 'transporte');
     const colCapacitacion = headers.findIndex(h => normalize(h) === 'capacitacion');
-    const colConferencia  = headers.findIndex(h => normalize(h) === 'conferenciamags.');
+    const colConferencia  = headers.findIndex(h => normalize(h) === 'conferenciamags.'); // verifica este nombre
     const colPanel        = headers.findIndex(h => normalize(h) === 'panel');
 
     if (colCedula < 0) return res.status(500).json({ result: 'ERROR', error: 'No se encontró columna CEDULA en la hoja' });
@@ -147,7 +153,6 @@ app.post('/agregar', async (req, res) => {
   }
 });
 
-
 // --- Servir archivos estáticos drive ---
 app.use('/pdfjs', express.static(path.join(__dirname, 'public/pdfjs')));
 
@@ -163,32 +168,21 @@ app.get('/pdf/:fileId', async (req, res) => {
     const isPdf = meta.mimeType === 'application/pdf';
     const mime = isPdf ? 'application/pdf' : 'application/octet-stream';
 
-    // Establecer cabeceras de respuesta
     res.setHeader('Content-Type', mime);
     res.setHeader('Content-Disposition', `inline; filename="${name.endsWith('.pdf') ? name : name + '.pdf'}"`);
-    if (meta.size) {
-      res.setHeader('Content-Length', meta.size);
-    }
-
+    if (meta.size) res.setHeader('Content-Length', meta.size);
     res.setHeader('Cache-Control', 'public, max-age=600');
-    const stream = await downloadStream(fileId);
-    console.log(`[DEBUG] Stream de descarga iniciado para el archivo.`);
 
+    const stream = await downloadStream(fileId);
     stream.on('error', (err) => {
       console.error('[PDF stream error]', err);
-      if (!res.headersSent) {
-        res.status(500).end('Error leyendo el archivo.');
-        console.log(`[ERROR] Error en el stream, respuesta 500 enviada.`);
-      }
+      if (!res.headersSent) res.status(500).end('Error leyendo el archivo.');
     });
 
     stream.pipe(res);
-    console.log(`[DEBUG] Stream conectado a la respuesta. Archivo en proceso de envío.`);
-
   } catch (e) {
     console.error('[PDF route error]', e);
     res.status(500).json({ error: 'No se pudo abrir el PDF.' });
-    console.log(`[ERROR] Error en la ruta, respuesta 500 enviada.`);
   }
 });
 
@@ -201,11 +195,14 @@ app.post('/consultar-documento', async (req, res) => {
 
     console.log(`[CONSULTA ${rid}] cedula=${cedula}`);
 
+    const sheets = await getSheetsClient();
+
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
       range: `${SHEET_NAME}!A3:Z3`,
     });
     const headers = (headerRes.data.values && headerRes.data.values[0]) || [];
+
     const colCedula = headers.findIndex(h => normalize(h) === 'cedula');
     if (colCedula < 0) return res.status(500).json({ error: 'No se encontró columna CEDULA en la hoja' });
 
