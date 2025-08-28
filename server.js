@@ -142,6 +142,17 @@ app.post('/agregar', async (req, res) => {
   }
 });
 
+app.use(cors({
+  origin: ALLOWED_ORIGIN,
+  credentials: false,
+}));
+
+// opcional, ayuda a algunos visores en cross-origin
+app.use((_, res, next) => {
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  next();
+});
+
 // --- Servir archivos estáticos ---
 app.use('/pdfjs', express.static(path.join(__dirname, 'public/pdfjs')));
 

@@ -150,11 +150,15 @@ function getValueByColumn(obj, colName) {
       const fileId = getFileIdFromDriveLink(driveLink);
       if (fileId) {
         try {
-         // datosPersona.js (donde ya obtienes fileId)
-         console.log('[FRONT] fileId usado:', fileId)
-const viewerUrl = `/pdfjs/web/viewer.html?file=${encodeURIComponent('/pdf/' + fileId)}`;
+   console.log('[FRONT] fileId usado:', fileId);
+
+const viewerUrl =
+  `${CONFIG.API_BASE}/pdfjs/web/viewer.html?file=` +
+  encodeURIComponent(`${CONFIG.API_BASE}/pdf/${fileId}`);
+
 console.log('[FRONT] viewerUrl:', viewerUrl);
-const iframe = document.getElementById('cedula-pdf').src = viewerUrl;
+
+const iframe = document.getElementById('cedula-pdf');
 if (iframe) iframe.src = viewerUrl;
 
 
