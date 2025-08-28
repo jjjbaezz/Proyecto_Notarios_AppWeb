@@ -4,8 +4,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const closeButtons = document.querySelectorAll(".close");
   const optionButtons = document.querySelectorAll(".option-btn");
 
-
-
   window.capacitacionesSeleccionadas = [];
   const maxCapacitaciones = 5;
 

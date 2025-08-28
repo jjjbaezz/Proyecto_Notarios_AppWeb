@@ -1,8 +1,8 @@
 // assets/js/login.js
 (() => {
-  // Credenciales ofuscadas (base64)
-  const USR_B64 = "Q29sZWdpb05vdGFyaW9z";       // "ColegioNotarios"
-  const PWD_B64 = "Q29sZWdpb05vdGFyaW9zMTIz";   // "ColegioNotarios123"
+ 
+  const USR_B64 = "Q29sZWdpb05vdGFyaW9z";      
+  const PWD_B64 = "Q29sZWdpb05vdGFyaW9zMTIz";  
 
   // Helpers
   const decode = (str) => atob(str);
@@ -45,10 +45,10 @@
       const okHash  = hash(usuario) === hash(usuarioValido); // chequeo tonto adicional
 
       if (okCreds && okHash) {
-        // >>> Cambio clave: delegar todo a Auth.login() <<<
+        
         if (window.Auth && typeof window.Auth.login === "function") {
-          window.Auth.login(); // setea flag + token + notifica y redirige al HOME_URL
-          return; // no continuar (evita redirects dobles)
+          window.Auth.login(); 
+          return;
         } else {
           // Fallback ultra-básico si por alguna razón no cargó auth.js
           localStorage.setItem("auth_ok", "1");
@@ -66,7 +66,7 @@
     });
   };
 
-  // (Opcional) Detección de devtools abiertos
+  
   const watchDevtools = () => {
     const threshold = 160;
     let open = false;
