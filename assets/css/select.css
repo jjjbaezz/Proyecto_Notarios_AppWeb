@@ -11,8 +11,8 @@
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    gap: 80px;
-    margin-top: 30px;
+    gap: 40px;
+    margin-top: 50px;
 }
 
 .opcionesContainer a{
@@ -22,8 +22,10 @@
     border-radius: 15px;
     transition: background-color 0.3s ease, color 0.3s ease;
     cursor: pointer;
-    font-size: 32px;
+    font-size: 30px;
     font-weight: bold;
+    width: 100%;
+    text-align: center;
 }
 
 .opcionesContainer a:hover{
@@ -39,20 +41,20 @@
         border-radius: 15px;
         transition: background-color 0.3s ease, color 0.3s ease;
         cursor: pointer;
-        font-size: 28px;
+        font-size: 24px;
         font-weight: bold;
     }
 }
 
 @media (max-width: 480px) {
-    .opcionesContainer a{
+    .opcionesContainer a {
         color: white;
-        padding: 15px 70px;
+        padding: 14px 40px;
         background-color: #004F84;
         border-radius: 15px;
         transition: background-color 0.3s ease, color 0.3s ease;
         cursor: pointer;
-        font-size: 22px;
+        font-size: 18px;
         font-weight: bold;
         text-align: center;
     }
@@ -68,7 +70,7 @@
 
     .content h1{
         color: #004F84;
-        font-size: 40px;
+        font-size: 35px;
         font-weight: bold;
         margin-bottom: 20px;
         text-align: center;
