@@ -1,6 +1,6 @@
 // server.js
 const express = require('express');
-const { downloadFile, downloadStream, getFileMetadata } = require('./assets/js/drive');
+const { downloadStream, getFileMetadata } = require('./assets/js/drive');
 const { google } = require('googleapis');
 const cors = require('cors');
 const path = require('path');
@@ -10,11 +10,19 @@ const app = express();
 // --- Config ---
 const PORT = process.env.PORT || 3000;
 const SPREADSHEET_ID = process.env.SPREADSHEET_ID || '1kZi5HlHqhKre7c8TrEhi2RHhbNzz2sNXStJqGUnrsi4';
+const SHEET_NAME = process.env.SHEET_NAME || 'HUESPEDES - GUEST';
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
+const sheets = google.sheets({ version: 'v4', auth: await auth.getClient() });
 
 
 app.use(cors({ origin: ALLOWED_ORIGIN }));
 app.use(express.json({ limit: '1mb' }));
+
+app.use((_, res, next) => {
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  next();
+});
+
 
 
 app.use((req, res, next) => {
@@ -31,7 +39,6 @@ app.use((req, res, next) => {
 
   next();
 });
-
 
 const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS
   ? process.env.GOOGLE_APPLICATION_CREDENTIALS
@@ -70,11 +77,9 @@ app.post('/agregar', async (req, res) => {
 
     console.log(`[AGREGAR ${rid}] cedula=${cedula} body=${JSON.stringify({ transporte, capacitacion, conferencia, panel })}`);
 
-    const sheets = google.sheets({ version: 'v4', auth: await auth.getClient() });
-
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: 'HUESPEDES - GUEST!A3:Z3',
+      range: `${SHEET_NAME}!A3:Z3`,
     });
     const headers = (headerRes.data.values && headerRes.data.values[0]) || [];
     console.log(`[AGREGAR ${rid}] headers=${JSON.stringify(headers)}`);
@@ -92,7 +97,7 @@ app.post('/agregar', async (req, res) => {
 
     const dataRes = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: 'HUESPEDES - GUEST!A4:Z',
+      range: `${SHEET_NAME}!A4:Z`,
     });
     const rows = dataRes.data.values || [];
     console.log(`[AGREGAR ${rid}] rows=${rows.length}`);
@@ -124,7 +129,7 @@ app.post('/agregar', async (req, res) => {
     const rowValues = [];
     for (let idx = firstColIndex; idx <= lastColIndex; idx++) rowValues.push(valuesByIndex[idx] ?? '');
 
-    const range = `HUESPEDES - GUEST!${startCol}${rowIndex}:${endCol}${rowIndex}`;
+    const range = `${SHEET_NAME}!${startCol}${rowIndex}:${endCol}${rowIndex}`;
     console.log(`[AGREGAR ${rid}] update range=${range} values=${JSON.stringify(rowValues)}`);
 
     await sheets.spreadsheets.values.update({
@@ -142,18 +147,8 @@ app.post('/agregar', async (req, res) => {
   }
 });
 
-app.use(cors({
-  origin: ALLOWED_ORIGIN,
-  credentials: false,
-}));
 
-// opcional, ayuda a algunos visores en cross-origin
-app.use((_, res, next) => {
-  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-  next();
-});
-
-// --- Servir archivos estáticos ---
+// --- Servir archivos estáticos drive ---
 app.use('/pdfjs', express.static(path.join(__dirname, 'public/pdfjs')));
 
 app.get('/pdf/:fileId', async (req, res) => {
@@ -173,11 +168,9 @@ app.get('/pdf/:fileId', async (req, res) => {
     res.setHeader('Content-Disposition', `inline; filename="${name.endsWith('.pdf') ? name : name + '.pdf'}"`);
     if (meta.size) {
       res.setHeader('Content-Length', meta.size);
-      console.log(`[DEBUG] Tamaño del archivo: ${meta.size} bytes`);
     }
-    res.setHeader('Cache-Control', 'public, max-age=600');
-    console.log(`[DEBUG] Cabeceras de respuesta configuradas.`);
 
+    res.setHeader('Cache-Control', 'public, max-age=600');
     const stream = await downloadStream(fileId);
     console.log(`[DEBUG] Stream de descarga iniciado para el archivo.`);
 
@@ -208,11 +201,9 @@ app.post('/consultar-documento', async (req, res) => {
 
     console.log(`[CONSULTA ${rid}] cedula=${cedula}`);
 
-    const sheets = google.sheets({ version: 'v4', auth: await auth.getClient() });
-
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: 'HUESPEDES - GUEST!A3:Z3',
+      range: `${SHEET_NAME}!A3:Z3`,
     });
     const headers = (headerRes.data.values && headerRes.data.values[0]) || [];
     const colCedula = headers.findIndex(h => normalize(h) === 'cedula');
@@ -220,7 +211,7 @@ app.post('/consultar-documento', async (req, res) => {
 
     const dataRes = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: 'HUESPEDES - GUEST!A4:Z',
+      range: `${SHEET_NAME}!A4:Z`,
     });
     const rows = dataRes.data.values || [];
 
