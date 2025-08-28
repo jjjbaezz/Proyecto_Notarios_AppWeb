@@ -148,28 +148,45 @@ app.use('/pdfjs', express.static(path.join(__dirname, 'public/pdfjs')));
 app.get('/pdf/:fileId', async (req, res) => {
   try {
     const { fileId } = req.params;
+    console.log(`[DEBUG] Solicitud para el archivo con ID: ${fileId}`);
+
     const meta = await getFileMetadata(fileId); // incluye: id, name, mimeType, size
+    console.log(`[DEBUG] Metadatos del archivo obtenidos:`, meta);
+
     const name = (meta.name || 'documento.pdf').replace(/"/g, '');
     const isPdf = meta.mimeType === 'application/pdf';
     const mime = isPdf ? 'application/pdf' : 'application/octet-stream';
 
+    // Establecer cabeceras de respuesta
     res.setHeader('Content-Type', mime);
     res.setHeader('Content-Disposition', `inline; filename="${name.endsWith('.pdf') ? name : name + '.pdf'}"`);
-    if (meta.size) res.setHeader('Content-Length', meta.size);
+    if (meta.size) {
+      res.setHeader('Content-Length', meta.size);
+      console.log(`[DEBUG] Tamaño del archivo: ${meta.size} bytes`);
+    }
     res.setHeader('Cache-Control', 'public, max-age=600');
+    console.log(`[DEBUG] Cabeceras de respuesta configuradas.`);
 
     const stream = await downloadStream(fileId);
+    console.log(`[DEBUG] Stream de descarga iniciado para el archivo.`);
+
     stream.on('error', (err) => {
       console.error('[PDF stream error]', err);
-      if (!res.headersSent) res.status(500).end('Error leyendo el archivo.');
+      if (!res.headersSent) {
+        res.status(500).end('Error leyendo el archivo.');
+        console.log(`[ERROR] Error en el stream, respuesta 500 enviada.`);
+      }
     });
+
     stream.pipe(res);
+    console.log(`[DEBUG] Stream conectado a la respuesta. Archivo en proceso de envío.`);
+
   } catch (e) {
     console.error('[PDF route error]', e);
     res.status(500).json({ error: 'No se pudo abrir el PDF.' });
+    console.log(`[ERROR] Error en la ruta, respuesta 500 enviada.`);
   }
 });
-
 
 // --- Consultar participante por documento ---
 app.post('/consultar-documento', async (req, res) => {

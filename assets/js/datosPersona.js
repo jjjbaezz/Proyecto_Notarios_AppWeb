@@ -151,8 +151,8 @@ function getValueByColumn(obj, colName) {
       if (fileId) {
         try {
          // datosPersona.js (donde ya obtienes fileId)
-const viewerUrl = `${CONFIG.API_BASE}/pdfjs/web/viewer.html?file=${encodeURIComponent(CONFIG.API_BASE + '/pdf/' + fileId)}`;
-const iframe = document.getElementById('cedula-pdf');
+const viewerUrl = `/pdfjs/web/viewer.html?file=${encodeURIComponent('/pdf/' + fileId)}`;
+const iframe = document.getElementById('cedula-pdf').src = viewerUrl;
 if (iframe) iframe.src = viewerUrl;
 
 
