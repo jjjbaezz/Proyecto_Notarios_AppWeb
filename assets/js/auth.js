@@ -2,16 +2,16 @@
 (() => {
   // ===== Constantes de sesión y storage =====
   const KEYS = {
-    FLAG: "auth_ok",               
-    TOKEN: "auth_token",           
-    LOCK: "auth_redirect_lock",   
-    SYNC_LOGIN: "auth_sync_login", 
+    FLAG: "auth_ok",
+    TOKEN: "auth_token",
+    LOCK: "auth_redirect_lock",
+    SYNC_LOGIN: "auth_sync_login",
     SYNC_LOGOUT: "auth_sync_logout"
   };
 
-  const SESSION_TTL_MS  = 1000 * 60 * 60; 
-  const IDLE_TIMEOUT_MS = 1000 * 60 * 30; 
-  const LOCK_TTL_MS     = 3000;           
+  const SESSION_TTL_MS = 1000 * 60 * 60;
+  const IDLE_TIMEOUT_MS = 1000 * 60 * 30;
+  const LOCK_TTL_MS = 3000;
 
   // ===== Utilidades de error (no invasivas) =====
   const normalizeError = (err) => {
@@ -20,7 +20,7 @@
     catch { return new Error(String(err)); }
   };
   const logError = (scope, err, extra = {}) => {
-    try { console.error(`[auth] ${scope}:`, normalizeError(err), extra); } catch {}
+    try { console.error(`[auth] ${scope}:`, normalizeError(err), extra); } catch { }
   };
 
   // ===== Helpers =====
@@ -46,7 +46,7 @@
     return /(?:^|\/)index\.html?$/.test(location.pathname);
   };
   const LOGIN_URL = isContentPath() ? "../index.html" : "index.html";
-  const HOME_URL  = isContentPath() ? "select.html"   : "content/select.html";
+  const HOME_URL = isContentPath() ? "select.html" : "content/select.html";
 
   const parseToken = (b64) => {
     try {
@@ -153,7 +153,7 @@
       idleTimer = setTimeout(() => Auth.logout(), IDLE_TIMEOUT_MS);
     }
   };
-  ["click","keydown","mousemove","scroll","touchstart","visibilitychange"].forEach((e) => {
+  ["click", "keydown", "mousemove", "scroll", "touchstart", "visibilitychange"].forEach((e) => {
     try { document.addEventListener(e, resetIdle, { passive: true }); }
     catch (err) { logError("addEventListener", err, { event: e }); }
   });

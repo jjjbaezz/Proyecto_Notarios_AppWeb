@@ -5,7 +5,7 @@ const jsqrFn = window.jsQR;
 // Utilidades de error locales
 const _normErr = (e) => (e instanceof Error ? e : new Error(String(e)));
 const _logErr = (scope, e, extra = {}) => {
-  try { console.error(`[QRScanner] ${scope}:`, _normErr(e), extra); } catch {}
+  try { console.error(`[QRScanner] ${scope}:`, _normErr(e), extra); } catch { }
 };
 
 class QRScanner {
