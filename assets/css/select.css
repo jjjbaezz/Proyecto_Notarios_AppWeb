@@ -24,6 +24,8 @@
     cursor: pointer;
     font-size: 30px;
     font-weight: bold;
+    width: 100%;
+    text-align: center;
 }
 
 .opcionesContainer a:hover{
