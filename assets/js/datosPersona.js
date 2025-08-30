@@ -119,6 +119,15 @@ window.addEventListener('DOMContentLoaded', function () {
       } catch (e) { _logErr('set Noches/Nights', e); }
     }
 
+    const sharingEl = document.getElementById('sharing-acompanantes');
+    if (sharingEl) {
+      try {
+        sharingEl.textContent =
+          getValueByColumn(persona, "Sharing // Acompañantes") ||
+          getValueByColumn(persona, "Sharing") || '';
+      } catch (e) { _logErr('set Sharing // Acompañantes', e); }
+    }
+
     const catEl = document.getElementById('Categoría de habitación/RoomType');
     if (catEl) {
       try {
