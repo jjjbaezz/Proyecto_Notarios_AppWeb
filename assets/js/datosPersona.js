@@ -13,6 +13,13 @@ function getValueByColumn(obj, colName) {
   return '';
 }
 
+function toTitleCase(str) {
+  return String(str)
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
 function formatGoogleDate(str) {
   const match = str && str.match(/Date\((\d+),(\d+),(\d+)\)/);
   if (match) {
@@ -98,6 +105,7 @@ window.addEventListener('DOMContentLoaded', function () {
         nombreEl.textContent =
           getValueByColumn(persona, "Nombre Huésped/Guest's name") ||
           getValueByColumn(persona, "Nombre") || '';
+          nombreEl.textContent = toTitleCase(nombreEl.textContent);
       } catch (e) { _logErr('set nombre-participante', e); }
     }
 
@@ -107,6 +115,7 @@ window.addEventListener('DOMContentLoaded', function () {
         ocupEl.textContent =
           getValueByColumn(persona, "Ocupación/Occupancy") ||
           getValueByColumn(persona, "Ocupación") || '';
+          ocupEl.textContent = toTitleCase(ocupEl.textContent);
       } catch (e) { _logErr('set Ocupación/Occupancy', e); }
     }
 
@@ -116,6 +125,7 @@ window.addEventListener('DOMContentLoaded', function () {
         nochesEl.textContent =
           getValueByColumn(persona, "Noches/Nights") ||
           getValueByColumn(persona, "Noches") || '';
+          nochesEl.textContent = toTitleCase(nochesEl.textContent);
       } catch (e) { _logErr('set Noches/Nights', e); }
     }
 
@@ -125,6 +135,7 @@ window.addEventListener('DOMContentLoaded', function () {
         sharingEl.textContent =
           getValueByColumn(persona, "Sharing // Acompañantes") ||
           getValueByColumn(persona, "Sharing") || '';
+          sharingEl.textContent = toTitleCase(sharingEl.textContent);
       } catch (e) { _logErr('set Sharing // Acompañantes', e); }
     }
 
@@ -134,7 +145,31 @@ window.addEventListener('DOMContentLoaded', function () {
         catEl.textContent =
           getValueByColumn(persona, "Categoría de habitación/RoomType") ||
           getValueByColumn(persona, "Categoría de habitación") || '';
+          catEl.textContent = toTitleCase(catEl.textContent);
       } catch (e) { _logErr('set RoomType', e); }
+    }
+
+    const TeleEl = document.getElementById('telefono-participante');
+    if (TeleEl) {
+      try {
+        TeleEl.textContent =
+          getValueByColumn(persona, "Número de Telefono / Guest phone") ||
+          getValueByColumn(persona, "Número de Telefono") || '';
+          TeleEl.textContent = toTitleCase(TeleEl.textContent);
+      } catch (e) { _logErr('set Telefono', e); }
+    }
+
+    const CategoriaEl = document.getElementById('categoria-participante');
+    if (CategoriaEl) {
+      try {
+        CategoriaEl.textContent =
+          getValueByColumn(persona, "Categoria PP") ||
+          getValueByColumn(persona, "Categoria") || '';
+        CategoriaEl.textContent = toTitleCase(CategoriaEl.textContent);
+      } catch (e) { _logErr('set Categoria PP', e); }
+    }
+
+      } catch (e) { _logErr('set Telefono', e); }
     }
 
     let cedula = '';
