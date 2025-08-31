@@ -163,10 +163,10 @@ window.addEventListener('DOMContentLoaded', function () {
     if (CategoriaEl) {
       try {
         CategoriaEl.textContent =
-          getValueByColumn(persona, "Categoría de Participante") ||
+          getValueByColumn(persona, "CATEGORIA PP") ||
           getValueByColumn(persona, "Categoría") || '';
           CategoriaEl.textContent = toTitleCase(CategoriaEl.textContent);
-      } catch (e) { _logErr('set Categoria', e); }
+      } catch (e) { _logErr('set Categoria PP', e); }
     }
 
     let cedula = '';
