@@ -1,22 +1,11 @@
 // assets/js/login.js
 (() => {
- 
-  const USR_B64 = "Q29sZWdpb05vdGFyaW9z";      
-  const PWD_B64 = "Q29sZWdpb05vdGFyaW9zMTIz";  
 
-  // Helpers
-  const decode = (str) => atob(str);
+  function setUserCookie(userId) {
+    document.cookie = `usuario=${encodeURIComponent(userId)}; path=/; max-age=${60 * 60 * 24 * 7}`;
+  }
 
-  const hash = (str) => {
-    let h = 0;
-    for (let i = 0; i < str.length; i++) {
-      const c = str.charCodeAt(i);
-      h = (h << 5) - h + c;
-      h |= 0;
-    }
-    return h;
-  };
-
+  // Muestra errores en pantalla
   const showError = (msg) => {
     const box = document.getElementById("error-message");
     if (!box) return;
@@ -25,6 +14,12 @@
     setTimeout(() => (box.style.display = "none"), 3000);
   };
 
+  async function fetchUsuariosValidos() {
+    // Ajusta la ruta si tu estructura es diferente
+    const res = await fetch("../../user-credentials.json");
+    return await res.json();
+  }
+
   const initLogin = () => {
     const form = document.getElementById("login-form");
     const usuarioEl = document.getElementById("usuario");
@@ -32,28 +27,26 @@
 
     if (!form || !usuarioEl || !passEl) return;
 
-    form.addEventListener("submit", (ev) => {
+    form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
 
       const usuario = (usuarioEl.value || "").trim();
       const contrasena = passEl.value || "";
 
-      const usuarioValido = decode(USR_B64);
-      const contrasenaValida = decode(PWD_B64);
+      const usuariosValidos = await fetchUsuariosValidos();
+      const encontrado = usuariosValidos.find(
+        u => u.usuario === usuario && u.clave === contrasena
+      );
 
-      const okCreds = usuario === usuarioValido && contrasena === contrasenaValida;
-      const okHash  = hash(usuario) === hash(usuarioValido); // chequeo tonto adicional
+      if (encontrado) {
+        setUserCookie(usuario);
 
-      if (okCreds && okHash) {
-        
         if (window.Auth && typeof window.Auth.login === "function") {
-          window.Auth.login(); 
+          window.Auth.login();
           return;
         } else {
-          // Fallback ultra-básico si por alguna razón no cargó auth.js
           localStorage.setItem("auth_ok", "1");
           localStorage.setItem("auth_token", btoa(String(Date.now())));
-          // redirección por defecto al dashboard
           window.location.replace("content/select.html");
           return;
         }
@@ -66,7 +59,6 @@
     });
   };
 
-  
   const watchDevtools = () => {
     const threshold = 160;
     let open = false;
@@ -85,7 +77,6 @@
       }
     }, 500);
 
-    // Para "limpiar" la consola periódicamente
     setInterval(() => console.clear(), 2000);
   };
 
