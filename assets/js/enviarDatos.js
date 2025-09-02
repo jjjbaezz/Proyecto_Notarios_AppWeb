@@ -52,3 +52,41 @@ document.getElementById('btnEnviar').addEventListener('click', async function ()
         mostrarMensajeError('Error al enviar datos: ' + (data.error || ''));
     }
 });
+
+function mostrarMensajePersonalizado(texto, color, bg, border) {
+    let mensajeDiv = document.getElementById('mensajeEnvio');
+    if (!mensajeDiv) {
+        mensajeDiv = document.createElement('div');
+        mensajeDiv.id = 'mensajeEnvio';
+        mensajeDiv.style.margin = '0 auto 24px auto';
+        mensajeDiv.style.padding = '12px 24px';
+        mensajeDiv.style.borderRadius = '8px';
+        mensajeDiv.style.textAlign = 'center';
+        mensajeDiv.style.fontWeight = '500';
+        mensajeDiv.style.fontSize = '1rem';
+        mensajeDiv.style.fontFamily = 'Segoe UI, Arial, sans-serif';
+        mensajeDiv.style.maxWidth = '320px';
+        mensajeDiv.style.position = 'relative';
+        mensajeDiv.style.zIndex = '10';
+
+        const tarjeta = document.querySelector('.tarjeta-participante');
+        if (tarjeta && tarjeta.parentNode) {
+            tarjeta.parentNode.insertBefore(mensajeDiv, tarjeta);
+        } else {
+            document.body.insertBefore(mensajeDiv, document.body.firstChild);
+        }
+    }
+    mensajeDiv.style.color = color;
+    mensajeDiv.style.background = bg;
+    mensajeDiv.style.border = border;
+    mensajeDiv.style.boxShadow = '0 2px 8px rgba(0,0,0,0.07)';
+    mensajeDiv.style.transition = 'opacity 0.4s';
+    mensajeDiv.style.opacity = '0';
+    mensajeDiv.textContent = texto;
+    mensajeDiv.style.display = 'block';
+    setTimeout(() => { mensajeDiv.style.opacity = '1'; }, 10);
+    setTimeout(() => {
+        mensajeDiv.style.opacity = '0';
+        setTimeout(() => { mensajeDiv.style.display = 'none'; }, 400);
+    }, 3000);
+}

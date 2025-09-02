@@ -76,7 +76,7 @@ function columnLetter(index) {
 app.post('/agregar', async (req, res) => {
   const rid = req.id;
   try {
-    const { cedula, transporte, capacitacion, conferencia, panel } = req.body || {};
+    const { cedula, transporte, capacitacion, conferencia, panel, usuario } = req.body || {};
     if (!cedula) return res.status(400).json({ result: 'ERROR', error: 'Documento requerido' });
 
     // usuario en consola para auditoría
