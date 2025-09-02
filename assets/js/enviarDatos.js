@@ -53,6 +53,15 @@ document.getElementById('btnEnviar').addEventListener('click', async function ()
     }
 });
 
+function mostrarMensajeError(texto) {
+    mostrarMensajePersonalizado(texto, '#a94442', '#fff', '1px solid #f5c6cb');
+}
+
+function mostrarMensajeSuccess(texto) {
+    mostrarMensajePersonalizado(texto, '#1a3c2b', '#fff', '1px solid #b7e4c7');
+}
+
+
 function mostrarMensajePersonalizado(texto, color, bg, border) {
     let mensajeDiv = document.getElementById('mensajeEnvio');
     if (!mensajeDiv) {
