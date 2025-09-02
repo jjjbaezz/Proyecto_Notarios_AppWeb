@@ -16,7 +16,7 @@
 
   async function fetchUsuariosValidos() {
     // Ajusta la ruta si tu estructura es diferente
-    const res = await fetch("/user-credentials.json");
+    const res = await fetch("../../users-list.json");
     return await res.json();
   }
 
