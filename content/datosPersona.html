@@ -29,28 +29,38 @@
                 </h1>
                 <div class="tarjeta-participante">
                     <div class="campo">
-                        <p class="etiqueta">Nombre:</p>
+                        <p class="etiqueta">NOMBRE HUÉSPED:</p>
                         <p class="valor" id="nombre-participante"></p>
                     </div>
 
                     <div class="campo">
-                        <p class="etiqueta">Ocupación/Occupancy:</p>
+                        <p class="etiqueta">CATEGORIA PP:</p>
+                        <p class="valor" id="categoria-participante"></p>
+                    </div>
+
+                    <div class="campo">
+                        <p class="etiqueta">TELEFONO:</p>
+                        <p class="valor" id="telefono-participante"></p>
+                    </div>
+
+                    <div class="campo">
+                        <p class="etiqueta">ACOMPAÑANTES:</p>
+                        <p class="valor" id="sharing-acompanantes"></p>
+                    </div>
+
+                    <div class="campo">
+                        <p class="etiqueta">OCUPACIÓN:</p>
                         <p class="valor" id="Ocupación/Occupancy"></p>
                     </div>
 
                     <div class="campo">
-                        <p class="etiqueta">Noches/Nights:</p>
+                        <p class="etiqueta">NOCHES:</p>
                         <p class="valor" id="Noches/Nights"></p>
                     </div>
 
                     <div class="campo">
-                        <p class="etiqueta">Categoría de habitación/RoomType:</p>
+                        <p class="etiqueta">CATEGORÍA DE HABITACIÓN:</p>
                         <p class="valor" id="Categoría de habitación/RoomType"></p>
-                    </div>
-
-                    <div class="campo">
-                        <p class="etiqueta">Sharing // Acompañantes:</p>
-                        <p class="valor" id="sharing-acompanantes"></p>
                     </div>
 
                     <div class="selects-container">
@@ -58,7 +68,8 @@
                             <input type="hidden" id="cedulaInput" name="cedula" />
                             <div class="select-group">
                                 <button type="button" class="modal-trigger" data-modal="transporte-modal">
-                                    <span class="selected-text" id="transporte-selected">Selecciona transporte</span>
+                                    <span class="selected-text" id="transporte-selected">Selecciona
+                                        transporte</span>
                                     <span class="arrow">▼</span>
                                 </button>
                                 <input type="hidden" name="transporte" id="transporte-input" required />
@@ -75,7 +86,8 @@
 
                             <div class="select-group">
                                 <button type="button" class="modal-trigger" data-modal="conferencia-modal">
-                                    <span class="selected-text" id="conferencia-selected">Selecciona conferencia</span>
+                                    <span class="selected-text" id="conferencia-selected">Selecciona
+                                        conferencia</span>
                                     <span class="arrow">▼</span>
                                 </button>
                                 <input type="hidden" name="conferencia" id="conferencia-input" required />
@@ -96,7 +108,7 @@
                                 <button type="button" id="btnLimpiar" class="btn-limpiar">
                                     Limpiar selección
                                 </button>
-                               <div class="cedula-pdf-frame" style="margin-top:32px;">
+                                <div class="cedula-pdf-frame" style="margin-top:32px;">
                                     <h2 class="cedula-pdf-titulo">Documento de Identidad</h2>
                                     <iframe id="cedula-pdf" frameborder="0"></iframe>
                                 </div>
