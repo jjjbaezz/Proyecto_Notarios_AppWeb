@@ -79,7 +79,8 @@ app.post('/agregar', async (req, res) => {
     const { cedula, transporte, capacitacion, conferencia, panel } = req.body || {};
     if (!cedula) return res.status(400).json({ result: 'ERROR', error: 'Documento requerido' });
 
-    console.log(`[AGREGAR ${rid}] cedula=${cedula} body=${JSON.stringify({ transporte, capacitacion, conferencia, panel })}`);
+    // usuario en consola para auditoría
+    console.log(`[AGREGAR ${rid}] cedula=${cedula} usuario=${usuario} body=${JSON.stringify({ transporte, capacitacion, conferencia, panel })}`);
 
     const sheets = await getSheetsClient();
 
@@ -90,16 +91,19 @@ app.post('/agregar', async (req, res) => {
     const headers = (headerRes.data.values && headerRes.data.values[0]) || [];
     console.log(`[AGREGAR ${rid}] headers=${JSON.stringify(headers)}`);
 
-    const colCedula       = headers.findIndex(h => normalize(h) === 'cedula');
-    const colTransporte   = headers.findIndex(h => normalize(h) === 'transporte');
+    // Busca la columna usuario
+    const colCedula = headers.findIndex(h => normalize(h) === 'cedula');
+    const colTransporte = headers.findIndex(h => normalize(h) === 'transporte');
     const colCapacitacion = headers.findIndex(h => normalize(h) === 'capacitacion');
-    const colConferencia  = headers.findIndex(h => normalize(h) === 'conferenciamags.'); // verifica este nombre
-    const colPanel        = headers.findIndex(h => normalize(h) === 'panel');
+    const colConferencia = headers.findIndex(h => normalize(h) === 'conferenciamags.'); 
+    const colPanel = headers.findIndex(h => normalize(h) === 'panel');
+    const colUsuario = headers.findIndex(h => normalize(h) === 'usuario'); 
 
     if (colCedula < 0) return res.status(500).json({ result: 'ERROR', error: 'No se encontró columna CEDULA en la hoja' });
     if ([colTransporte, colCapacitacion, colConferencia, colPanel].some(i => i < 0)) {
       return res.status(500).json({ result: 'ERROR', error: 'Faltan columnas en la hoja (Transporte/Capacitación/Conferencia/Panel)' });
     }
+    if (colUsuario < 0) return res.status(500).json({ result: 'ERROR', error: 'Falta columna USUARIO en la hoja' });
 
     const dataRes = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
@@ -112,25 +116,26 @@ app.post('/agregar', async (req, res) => {
     for (let i = 0; i < rows.length; i++) {
       const sheetValue = rows[i][colCedula];
       if (sheetValue && String(sheetValue).trim().toLowerCase() === String(cedula).trim().toLowerCase()) {
-        rowIndex = i + 4; // datos inician fila 4
+        rowIndex = i + 4; 
         break;
       }
     }
     if (rowIndex === -1) return res.status(404).json({ result: 'ERROR', error: 'Numero de documento no encontrado' });
     console.log(`[AGREGAR ${rid}] match fila=${rowIndex}`);
 
-    const firstColIndex = Math.min(colTransporte, colCapacitacion, colConferencia, colPanel);
-    const lastColIndex  = Math.max(colTransporte, colCapacitacion, colConferencia, colPanel);
+    const firstColIndex = Math.min(colTransporte, colCapacitacion, colConferencia, colPanel, colUsuario);
+    const lastColIndex = Math.max(colTransporte, colCapacitacion, colConferencia, colPanel, colUsuario);
     const startCol = columnLetter(firstColIndex);
-    const endCol   = columnLetter(lastColIndex);
+    const endCol = columnLetter(lastColIndex);
     if (!startCol || !endCol) return res.status(500).json({ result: 'ERROR', error: 'Error calculando rango de actualización' });
 
     const filaActual = rows[rowIndex - 4] || [];
     const valuesByIndex = {};
-    valuesByIndex[colTransporte]   = typeof transporte   !== 'undefined' ? transporte   : (filaActual[colTransporte]   ?? '');
+    valuesByIndex[colTransporte] = typeof transporte !== 'undefined' ? transporte : (filaActual[colTransporte] ?? '');
     valuesByIndex[colCapacitacion] = typeof capacitacion !== 'undefined' ? capacitacion : (filaActual[colCapacitacion] ?? '');
-    valuesByIndex[colConferencia]  = typeof conferencia  !== 'undefined' ? conferencia  : (filaActual[colConferencia]  ?? '');
-    valuesByIndex[colPanel]        = typeof panel        !== 'undefined' ? panel        : (filaActual[colPanel]        ?? '');
+    valuesByIndex[colConferencia] = typeof conferencia !== 'undefined' ? conferencia : (filaActual[colConferencia] ?? '');
+    valuesByIndex[colPanel] = typeof panel !== 'undefined' ? panel : (filaActual[colPanel] ?? '');
+    valuesByIndex[colUsuario] = typeof usuario !== 'undefined' ? usuario : (filaActual[colUsuario] ?? '');
 
     const rowValues = [];
     for (let idx = firstColIndex; idx <= lastColIndex; idx++) rowValues.push(valuesByIndex[idx] ?? '');
