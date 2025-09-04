@@ -195,6 +195,7 @@
   font-size: 0.98rem;
   font-weight: 500;
 }
+
 .cap-item:last-child {
   border-bottom: none;
 }
@@ -273,11 +274,11 @@
   font-weight: 600;
   color: #1766a3;
   margin-bottom: 4px;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
 }
 
 .valor {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   color: #222;
   margin-left: 8px;
 }
