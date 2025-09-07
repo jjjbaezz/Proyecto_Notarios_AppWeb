@@ -6,24 +6,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.capacitacionesSeleccionadas = [];
   const maxCapacitaciones = 5;
+  let horasSeleccionadas = [];
 
   optionButtons.forEach((button) => {
     button.addEventListener("click", function () {
       const value = this.getAttribute("data-value");
       const target = this.getAttribute("data-target");
+      const hora = button.getAttribute("data-hora");
 
       if (target === "capacitacion") {
         if (window.capacitacionesSeleccionadas.includes(value)) {
           window.capacitacionesSeleccionadas = window.capacitacionesSeleccionadas.filter(v => v !== value);
+          horasSeleccionadas = horasSeleccionadas.filter(h => h !== hora);
           this.classList.remove("selected");
         } else {
-          if (window.capacitacionesSeleccionadas.length < maxCapacitaciones) {
-            window.capacitacionesSeleccionadas.push(value);
-            this.classList.add("selected");
-          } else {
+          // Validación de máximo y de hora
+          if (window.capacitacionesSeleccionadas.length >= maxCapacitaciones) {
             mostrarMensajeCapacitacion("Solo puedes seleccionar hasta 5 capacitaciones.");
             return;
           }
+          if (horasSeleccionadas.includes(hora)) {
+            mostrarMensajeCapacitacion("No puedes seleccionar dos capacitaciones a la misma hora.");
+            return;
+          }
+          window.capacitacionesSeleccionadas.push(value);
+          horasSeleccionadas.push(hora);
+          this.classList.add("selected");
         }
         // Actualizar el texto del botón principal
         const selectedText = document.getElementById(target + "-selected");
