@@ -95,9 +95,9 @@ app.post('/agregar', async (req, res) => {
     const colCedula = headers.findIndex(h => normalize(h) === 'cedula');
     const colTransporte = headers.findIndex(h => normalize(h) === 'transporte');
     const colCapacitacion = headers.findIndex(h => normalize(h) === 'capacitacion');
-    const colConferencia = headers.findIndex(h => normalize(h) === 'conferenciamags.'); 
+    const colConferencia = headers.findIndex(h => normalize(h) === 'conferenciamags.');
     const colPanel = headers.findIndex(h => normalize(h) === 'panel');
-    const colUsuario = headers.findIndex(h => normalize(h) === 'usuario'); 
+    const colUsuario = headers.findIndex(h => normalize(h) === 'usuario');
 
     if (colCedula < 0) return res.status(500).json({ result: 'ERROR', error: 'No se encontró columna CEDULA en la hoja' });
     if ([colTransporte, colCapacitacion, colConferencia, colPanel].some(i => i < 0)) {
@@ -116,7 +116,7 @@ app.post('/agregar', async (req, res) => {
     for (let i = 0; i < rows.length; i++) {
       const sheetValue = rows[i][colCedula];
       if (sheetValue && String(sheetValue).trim().toLowerCase() === String(cedula).trim().toLowerCase()) {
-        rowIndex = i + 4; 
+        rowIndex = i + 4;
         break;
       }
     }
@@ -130,6 +130,18 @@ app.post('/agregar', async (req, res) => {
     if (!startCol || !endCol) return res.status(500).json({ result: 'ERROR', error: 'Error calculando rango de actualización' });
 
     const filaActual = rows[rowIndex - 4] || [];
+
+    // --- VALIDACIÓN: Si ya hay datos, no permitir actualizar ---
+    const yaRegistrado =
+      (filaActual[colTransporte] && filaActual[colTransporte].trim() !== '') ||
+      (filaActual[colCapacitacion] && filaActual[colCapacitacion].trim() !== '') ||
+      (filaActual[colConferencia] && filaActual[colConferencia].trim() !== '') ||
+      (filaActual[colPanel] && filaActual[colPanel].trim() !== '');
+
+    if (yaRegistrado) {
+      return res.status(403).json({ result: 'ERROR', error: 'Ya existen datos registrados para este documento. No se puede modificar.' });
+    }
+
     const valuesByIndex = {};
     valuesByIndex[colTransporte] = typeof transporte !== 'undefined' ? transporte : (filaActual[colTransporte] ?? '');
     valuesByIndex[colCapacitacion] = typeof capacitacion !== 'undefined' ? capacitacion : (filaActual[colCapacitacion] ?? '');
