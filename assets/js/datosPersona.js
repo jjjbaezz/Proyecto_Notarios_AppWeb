@@ -249,6 +249,7 @@ window.addEventListener('DOMContentLoaded', function () {
         });
 
         window.capacitacionesSeleccionadas = [];
+        window.horasSeleccionadas = [];
 
         const capSelectedText = document.getElementById('capacitacion-selected');
         if (capSelectedText) {
