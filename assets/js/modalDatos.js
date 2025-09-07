@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
           horasSeleccionadas = horasSeleccionadas.filter(h => h !== hora);
           this.classList.remove("selected");
         } else {
-          // Validación de máximo y de hora
+          // Validaciónes antes de agregar
           if (window.capacitacionesSeleccionadas.length >= maxCapacitaciones) {
             mostrarMensajeCapacitacion("Solo puedes seleccionar hasta 5 capacitaciones.");
             return;
@@ -29,6 +29,12 @@ document.addEventListener("DOMContentLoaded", () => {
             mostrarMensajeCapacitacion("No puedes seleccionar dos capacitaciones a la misma hora.");
             return;
           }
+
+          if (window.capacitacionesSeleccionadas.some(v => v === value)) {
+            mostrarMensajeCapacitacion("No puedes seleccionar la misma capacitación más de una vez.");
+            return;
+          }
+
           window.capacitacionesSeleccionadas.push(value);
           horasSeleccionadas.push(hora);
           this.classList.add("selected");
