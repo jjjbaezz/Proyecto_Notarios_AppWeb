@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.capacitacionesSeleccionadas = [];
   const maxCapacitaciones = 5;
-  let horasSeleccionadas = [];
+  window.horasSeleccionadas = [];
 
   optionButtons.forEach((button) => {
     button.addEventListener("click", function () {
@@ -30,13 +30,13 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
           }
 
-          if (window.capacitacionesSeleccionadas.some(v => v === value)) {
+          if (window.capacitacionesSeleccionadas.some(v => v.trim().toLowerCase() === value.trim().toLowerCase())) {
             mostrarMensajeCapacitacion("No puedes seleccionar la misma capacitación más de una vez.");
             return;
           }
 
           window.capacitacionesSeleccionadas.push(value);
-          horasSeleccionadas.push(hora);
+          window.horasSeleccionadas.push(hora);
           this.classList.add("selected");
         }
         // Actualizar el texto del botón principal
