@@ -132,14 +132,24 @@ app.post('/agregar', async (req, res) => {
     const filaActual = rows[rowIndex - 4] || [];
 
     // --- VALIDACIÓN: Si ya hay datos, no permitir actualizar ---
-    const yaRegistrado =
-      (filaActual[colTransporte] && filaActual[colTransporte].trim() !== '') ||
-      (filaActual[colCapacitacion] && filaActual[colCapacitacion].trim() !== '') ||
-      (filaActual[colConferencia] && filaActual[colConferencia].trim() !== '') ||
-      (filaActual[colPanel] && filaActual[colPanel].trim() !== '');
+    const campos = [
+      { nombre: 'transporte', columna: colTransporte, mensaje: 'TRANSPORTE' },
+      { nombre: 'capacitacion', columna: colCapacitacion, mensaje: 'CAPACITACIÓN' },
+      { nombre: 'conferencia', columna: colConferencia, mensaje: 'CONFERENCIA' },
+      { nombre: 'panel', columna: colPanel, mensaje: 'PANEL' }
+    ];
 
-    if (yaRegistrado) {
-      return res.status(403).json({ result: 'ERROR', error: 'Ya existen datos registrados para este documento. No se puede modificar.' });
+    for (const campo of campos) {
+      if (
+        filaActual[campo.columna] &&
+        filaActual[campo.columna].trim() !== '' &&
+        typeof req.body[campo.nombre] !== 'undefined'
+      ) {
+        return res.status(403).json({
+          result: 'ERROR',
+          error: `Ya existe ${campo.mensaje} registrado para este documento. No se puede modificar.`
+        });
+      }
     }
 
     const valuesByIndex = {};
