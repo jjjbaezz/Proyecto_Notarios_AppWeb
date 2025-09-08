@@ -101,7 +101,7 @@
     transform: translateY(0);
 }
 
-@media (max-width:600px) {
+@media (max-width:768px) {
     .login-button {
         width: 60%;
         padding: 15px;
@@ -120,7 +120,7 @@
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
     .login-container {
         background: rgb(255, 255, 255);
         backdrop-filter: blur(10px);
