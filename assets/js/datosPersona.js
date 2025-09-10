@@ -169,6 +169,16 @@ window.addEventListener('DOMContentLoaded', function () {
       } catch (e) { _logErr('set Categoria PP', e); }
     }
 
+    const NumHabEl = document.getElementById('Numero-Habitacion');
+    if (NumHabEl) {
+      try {
+        NumHabEl.textContent =
+          getValueByColumn(persona, "Numero de Habitacion") ||
+          getValueByColumn(persona, "Numero de Habitacion") || '';
+          NumHabEl.textContent = toTitleCase(NumHabEl.textContent);
+      } catch (e) { _logErr('set Numero de Habitacion', e); }
+    }
+
     let cedula = '';
     try { cedula = getValueByColumn(persona, 'Cedula'); }
     catch (e) { _logErr('get Cedula', e); }
