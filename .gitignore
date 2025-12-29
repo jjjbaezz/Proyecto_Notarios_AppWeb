@@ -1,2 +1,38 @@
+### Node.js ###
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+pnpm-lock.yaml
+
+### Credenciales y secretos ###
 evento-notarios-credentials.json
 *.secret.json
+*.env
+.env.*
+
+### Archivos del sistema ###
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+
+### Archivos temporales ###
+*.tmp
+*.swp
+*.swo
+~$*
+
+### Archivos de usuario ###
+*.log
+*.bak
+*.old
+
+### Salidas de build o distribución ###
+dist/
+build/
+out/
+
+### Otros archivos sensibles ###
+users-list.json
